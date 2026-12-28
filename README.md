@@ -33,4 +33,4 @@ A day is five minutes and a night two and a half. At night they come out of the 
 Bosses that open up new districts, a bigger map, more enemies.
 
 ## Rights
-Code, models, sound and music from Jon Hose 2 belong to their authors. That repository has no licence, so get permission before this one is made public. Three.js is MIT, the fonts are OFL; their licences are in `vendor/`.
+Code, models, sound and music from [Jon Hose 2](https://github.com/Etienneg93/jon-hose-2) are used here with Etienne's permission. They remain his and are not under an open licence, so ask him before using them anywhere else. Three.js is MIT, the fonts are OFL; their licences are in `vendor/`.
