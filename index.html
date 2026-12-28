@@ -11,14 +11,16 @@
   <div id="goal"><small>Next</small><span id="goalT"></span><span id="way"></span></div>
   <div id="boss"><b id="bossN"></b><div class="bar"><i id="bossH"></i></div><div class="bar fire"><i id="bossF"></i></div></div>
   <div id="vit"><div id="face"></div><div>
+    <div id="pts" role="status"></div>
     <label>Health<div class="bar hp"><i id="hp"></i></div></label>
     <label>Thirst<div class="bar th"><i id="th"></i></div></label>
-    <label>Tank<div class="bar wa"><i id="wa"></i></div></label></div></div>
+    <label>Tank<div class="bar wa"><i id="wa"></i></div></label>
+    <label><span id="lvN">Level 1</span><div class="bar xp"><i id="xp"></i></div></label></div></div>
   <div id="inv"></div><div id="gains"></div><div id="say" role="status"></div><div id="prompt"></div>
 </div>
 <section id="load" class="scr"><h1>JON HOSE<b>SURVIVAL</b></h1><div class="bar"><i id="prog"></i></div><p id="err"></p></section>
 <section id="title" class="scr"><h1>JON HOSE<b>SURVIVAL</b></h1><p>One island. One hose. Drink it, grow with it, fight with it.</p><div class="row"><button class="btn" id="cont">Continue</button><button class="btn" id="new">New game</button></div><div class="keys"></div></section>
-<section id="craft" class="scr"><div class="panel"><header><h2>Craft</h2><span id="benchT"></span></header><div id="list" role="listbox" aria-label="Recipes"></div><footer id="craftKeys"></footer></div></section>
+<section id="craft" class="scr"><div class="panel"><header><div class="tabs"><button id="tabC">Craft</button><button id="tabS">Skills</button></div><span id="benchT"></span></header><div id="list" role="listbox" aria-label="Recipes"></div><div id="skl" role="listbox" aria-label="Skills" hidden></div><footer id="craftKeys"></footer></div></section>
 <section id="pause" class="scr"><div class="panel"><h2>Paused</h2><div class="keys"></div>
   <label class="set">Music<input type="range" id="vMusic" min="0" max="1" step="0.05"></label><label class="set">Sound<input type="range" id="vSfx" min="0" max="1" step="0.05"></label><label class="set">Aim speed<input type="range" id="sens" min="0.3" max="2.5" step="0.1"></label>
   <label class="set">Invert vertical<input type="checkbox" id="invt"></label>

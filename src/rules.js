@@ -20,13 +20,13 @@ export const BODY = {
 
 /** What you can break. hp is split evenly over the units inside. back: days until it has grown back. */
 export const NODES = {
-  tree: { item: 'wood', units: 6, hp: 120, r: 0.42, h: 5, back: 2, name: 'Tree' },
-  palm: { item: 'wood', units: 4, hp: 80, r: 0.34, h: 5, back: 2, name: 'Palm' },
-  car: { item: 'scrap', units: 6, hp: 140, r: 1.35, h: 1.3, back: 3, name: 'Wreck' },
-  tyres: { item: 'rubber', units: 5, hp: 90, r: 0.62, h: 1.1, back: 2, name: 'Tyres' },
-  boiler: { item: 'copper', units: 5, hp: 170, r: 0.6, h: 1.25, back: 3, name: 'Old boiler' },
-  rubble: { item: 'stone', units: 6, hp: 200, r: 0.95, h: 1.05, back: 3, name: 'Rubble' },
-  taps: { item: 'gold', units: 4, hp: 230, r: 0.62, h: 1.6, back: 3, name: 'Golden taps' },
+  tree: { item: 'wood', units: 6, xp: 1, hp: 120, r: 0.42, h: 5, back: 2, name: 'Tree' },
+  palm: { item: 'wood', units: 4, xp: 1, hp: 80, r: 0.34, h: 5, back: 2, name: 'Palm' },
+  car: { item: 'scrap', units: 6, xp: 1, hp: 140, r: 1.35, h: 1.3, back: 3, name: 'Wreck' },
+  tyres: { item: 'rubber', units: 5, xp: 1, hp: 90, r: 0.62, h: 1.1, back: 2, name: 'Tyres' },
+  boiler: { item: 'copper', units: 5, xp: 2, hp: 170, r: 0.6, h: 1.25, back: 3, name: 'Old boiler' },
+  rubble: { item: 'stone', units: 6, xp: 2, hp: 200, r: 0.95, h: 1.05, back: 3, name: 'Rubble' },
+  taps: { item: 'gold', units: 4, xp: 3, hp: 230, r: 0.62, h: 1.6, back: 3, name: 'Golden taps' },
 };
 
 /** Everything you can make. place: stands on the ground. up: improves Jon, `max` times. bench: needs a workbench within reach. calls: brings a boss, and nothing can hurt it while there is one. wall: may stand right next to another one. after: only on the list once that boss is beaten. */
@@ -74,13 +74,13 @@ export const REPAIR = { item: 'wood', n: 2, gives: 0.4 };
 
 /** Who comes. day: the first night they turn up. */
 export const FOES = {
-  mook: { hp: 62, speed: 5.4, dmg: 11, r: 0.46, h: 1.72, mass: 1, day: 1, w: 1, sludge: 1 },
-  toad: { hp: 46, speed: 6.6, dmg: 7, r: 0.5, h: 0.95, mass: 0.75, day: 1, w: 0.6, sludge: 1 },
-  charger: { hp: 210, speed: 4.3, dmg: 24, r: 0.62, h: 1.9, mass: 2.3, day: 2, w: 0.3, sludge: 3 },
-  pyro: { hp: 100, speed: 4.4, dmg: 13, r: 0.46, h: 1.72, mass: 1, day: 3, w: 0.4, sludge: 2, after: 'cloud', throws: 'fire' },
-  rubbler: { hp: 230, speed: 3.5, dmg: 18, r: 0.6, h: 1.95, mass: 2.4, day: 4, w: 0.35, sludge: 3, after: 'slayer', throws: 'rock' },
-  gasbag: { hp: 95, speed: 3.4, dmg: 7, r: 0.55, h: 1.3, mass: 0.8, day: 5, w: 0.35, sludge: 2, after: 'ass' },
-  bidet: { hp: 190, speed: 0, dmg: 6, r: 0.62, h: 1.35, mass: 9, day: 1e9, w: 0, sludge: 3 }, // never in a raid: it can't walk
+  mook: { hp: 62, xp: 10, speed: 5.4, dmg: 11, r: 0.46, h: 1.72, mass: 1, day: 1, w: 1, sludge: 1 },
+  toad: { hp: 46, xp: 8, speed: 6.6, dmg: 7, r: 0.5, h: 0.95, mass: 0.75, day: 1, w: 0.6, sludge: 1 },
+  charger: { hp: 210, xp: 30, speed: 4.3, dmg: 24, r: 0.62, h: 1.9, mass: 2.3, day: 2, w: 0.3, sludge: 3 },
+  pyro: { hp: 100, xp: 18, speed: 4.4, dmg: 13, r: 0.46, h: 1.72, mass: 1, day: 3, w: 0.4, sludge: 2, after: 'cloud', throws: 'fire' },
+  rubbler: { hp: 230, xp: 32, speed: 3.5, dmg: 18, r: 0.6, h: 1.95, mass: 2.4, day: 4, w: 0.35, sludge: 3, after: 'slayer', throws: 'rock' },
+  gasbag: { hp: 95, xp: 18, speed: 3.4, dmg: 7, r: 0.55, h: 1.3, mass: 0.8, day: 5, w: 0.35, sludge: 2, after: 'ass' },
+  bidet: { hp: 190, xp: 25, speed: 0, dmg: 6, r: 0.62, h: 1.35, mass: 9, day: 1e9, w: 0, sludge: 3 }, // never in a raid: it can't walk
 };
 /** What they come for. drink: how many of those who can go for the water in the middle; the rest go for what's built. scouts: the same, for the stragglers of the day, from day 2. see: how close Jon has to be before a raider bothers with him. rush: how much faster they go when they know what they want. */
 export const NIGHT = { alive: 14, count: (day) => Math.round(4 + day * 3), drink: 0.5, scouts: 0.35, see: 4.5, rush: 1.2 };
@@ -93,11 +93,33 @@ export const SLAYER = { hp: 4000, hot: 0.35, open: 1.6, head: 1.5, put: 230, mor
 export const ASS = { hp: 3600, shut: 0.5, open: 1.6, head: 1.5, bowl: 230, leak: 0.03, over: 5, wall: 4, winded: 2.6, stomp: 18, flush: 22, jet: 7, toss: 15, hip: 18, bolt: 12, clap: 21, drop: 20, wave: 13, built: 130, home: 40 };
 export const FIRE = { r: 1.6, life: 9, jon: 9, built: 7 }; // damage per second
 
+/** Experience. Level l to l + 1 takes first + more * (l - 1). What enemies and materials are worth stands with them: `xp` in FOES (each) and NODES (per unit). heal: health back at each level. */
+export const LEVEL = { max: 20, first: 60, more: 40, heal: 25, goal: 20, dawn: 30, dawnDay: 10, place: 4, up: 15, pick: 5, boss: { cloud: 250, slayer: 400, ass: 600 } };
+/** One point per level, 19 in all, and 24 places to put them. by: what each rank adds. */
+export const SKILLS = {
+  tough: { name: 'Thick skin', max: 3, by: 15, does: '+15 health.' },
+  strong: { name: 'Pressure', max: 3, by: 0.1, does: '+10% damage, on enemies and on trees.' },
+  thrift: { name: 'Steady hand', max: 3, by: 0.12, does: 'Spraying takes 12% less water.' },
+  quick: { name: 'Light boots', max: 3, by: 0.06, does: 'You run 6% faster.' },
+  camel: { name: 'Camel', max: 3, by: 0.2, does: 'You get thirsty 20% slower.' },
+  mend: { name: 'Quick healer', max: 3, by: 0.5, does: 'Your wounds close 50% faster, as long as you’re not thirsty.' },
+  luck: { name: 'Good eye', max: 3, by: 0.12, does: '12% chance of one more of whatever you break loose.' },
+  handy: { name: 'Handy', max: 3, by: 0.25, does: 'What you build holds 25% longer.' },
+};
+export const newSkills = () => Object.fromEntries(Object.keys(SKILLS).map((k) => [k, 0]));
+/** All the experience it takes to be level l. */
+export const xpFor = (l) => LEVEL.first * (l - 1) + LEVEL.more * (l - 1) * (l - 2) / 2;
+export const levelOf = (xp) => { let l = 1; while (l < LEVEL.max && xp >= xpFor(l + 1)) l++; return l; };
+export const pointsLeft = (xp, skills) => levelOf(xp) - 1 - Object.values(skills).reduce((a, n) => a + n, 0);
+/** What a save from before there were levels has earned already. */
+export const credit = (s) => { let n = (s.kills || 0) * FOES.mook.xp + (s.goals?.length || 0) * LEVEL.goal; for (const b of s.beaten || []) n += LEVEL.boss[b] || 0; for (let d = 1; d < clock(s.time).day; d++) n += LEVEL.dawn + LEVEL.dawnDay * d; return n; };
+
 export const GOALS = [
   { id: 'fill', text: 'Fill your tank at a hydrant' },
   { id: 'wood', text: 'Hose or blast trees: 10 wood', need: ['wood', 10] },
   { id: 'scrap', text: 'Blast a car wreck: 4 scrap', need: ['scrap', 4] },
   { id: 'bench', text: 'Build a workbench' },
+  { id: 'skill', text: 'Level up, then spend your skill point' },
   { id: 'planter', text: 'Build a planter and water it' },
   { id: 'night', text: 'Survive the night' },
   { id: 'turret', text: 'Build a sprinkler turret' },
@@ -144,13 +166,13 @@ export const nextDawn = (time) => (Math.floor(time / CLOCK.len) + 1) * CLOCK.len
 
 /** One step of being alive. Returns the health change. */
 export function live(b, dt, sinceHit) {
-  b.thirst = Math.max(0, b.thirst - BODY.dry * dt);
+  b.thirst = Math.max(0, b.thirst - BODY.dry * (1 - SKILLS.camel.by * (b.skills?.camel || 0)) * dt);
   if (b.thirst <= 0) return -BODY.parched * dt;
-  return b.thirst > BODY.regenAt && sinceHit > BODY.regenWait ? BODY.regen * dt : 0;
+  return b.thirst > BODY.regenAt && sinceHit > BODY.regenWait ? BODY.regen * (1 + SKILLS.mend.by * (b.skills?.mend || 0)) * dt : 0;
 }
 
 export const SAVE_V = 1;
 /** Anything unreadable, or from another version, counts as no save. */
 export function readSave(text) {
-  try { const s = JSON.parse(text); if (!s || s.v !== SAVE_V || !Number.isFinite(s.time) || !Array.isArray(s.built) || !s.p) return null; s.inv = { ...newInv(), ...s.inv }; s.beaten = Array.isArray(s.beaten) ? s.beaten : []; s.built = s.built.filter((b) => RECIPES[b.k]?.place); return s; } catch (e) { return null; }
+  try { const s = JSON.parse(text); if (!s || s.v !== SAVE_V || !Number.isFinite(s.time) || !Array.isArray(s.built) || !s.p) return null; s.inv = { ...newInv(), ...s.inv }; s.beaten = Array.isArray(s.beaten) ? s.beaten : []; s.built = s.built.filter((b) => RECIPES[b.k]?.place); if (!Number.isFinite(s.xp)) s.xp = credit(s); const k = newSkills(); for (const n in k) k[n] = Math.max(0, Math.min(SKILLS[n].max, Math.floor(s.skills?.[n]) || 0)); s.skills = pointsLeft(s.xp, k) < 0 ? newSkills() : k; return s; } catch (e) { return null; }
 }

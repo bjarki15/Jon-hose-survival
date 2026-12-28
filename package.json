@@ -11,6 +11,7 @@
     "test:boss": "node test/boss.js",
     "test:slayer": "node test/slayer.js",
     "test:ass": "node test/assman.js",
-    "test:night": "node test/night.js"
+    "test:night": "node test/night.js",
+    "test:level": "node test/level.js"
   }
 }
