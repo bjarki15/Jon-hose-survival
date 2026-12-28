@@ -54,7 +54,8 @@ export const RECIPES = {
 };
 
 export const WATER = {
-  hydrant: { max: 130, fill: 1.2, reach: 2.6 }, holy: { max: 300, fill: 3, reach: 4.2 }, barrel: { max: 140, fill: 0.7, reach: 2.4 },
+  /* holy is the big one in the middle: Jon can't empty it, only they can. sip: what each of them drinks per second. rest: seconds it stays dry once they have */
+  hydrant: { max: 130, fill: 1.2, reach: 2.6 }, holy: { max: 300, fill: 40, reach: 4.2, sip: 2.6, rest: 20 }, barrel: { max: 140, fill: 0.7, reach: 2.4 },
   well: { max: 260, fill: 4, reach: 2.6 },
   fountain: { max: 300, fill: 8, reach: 3.6, heals: 3 },   // heals: health per second
   throne: { max: 100 }, geyser: { max: 120, use: 20 },     // use: water per launch
@@ -81,7 +82,8 @@ export const FOES = {
   gasbag: { hp: 95, speed: 3.4, dmg: 7, r: 0.55, h: 1.3, mass: 0.8, day: 5, w: 0.35, sludge: 2, after: 'ass' },
   bidet: { hp: 190, speed: 0, dmg: 6, r: 0.62, h: 1.35, mass: 9, day: 1e9, w: 0, sludge: 3 }, // never in a raid: it can't walk
 };
-export const NIGHT = { alive: 14, count: (day) => Math.round(4 + day * 3) };
+/** What they come for. drink: how many of those who can go for the water in the middle; the rest go for what's built. scouts: the same, for the stragglers of the day, from day 2. see: how close Jon has to be before a raider bothers with him. rush: how much faster they go when they know what they want. */
+export const NIGHT = { alive: 14, count: (day) => Math.round(4 + day * 3), drink: 0.5, scouts: 0.35, see: 4.5, rush: 1.2 };
 
 /** The Cloud. drain: water per second it takes out of every hydrant while it is up. */
 export const CLOUD = { hp: 3200, core: 2.1, body: 0.8, bolt: 16, packet: 10, wave: 13, slam: 26, drain: 8, down: 5.6, home: 60 };

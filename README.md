@@ -17,7 +17,7 @@ A survival crafting game in the browser. One island, one hose. You drink the wat
 | Turn what you're placing | Z or wheel | D-pad right |
 | Pause | Esc or P | Start |
 
-A day is five minutes and a night two and a half. At night they come out of the sea and go for what you built. Go down, and your bag stays where you fell. The game saves itself in the browser.
+A day is five minutes and a night two and a half. The big hydrant in the middle never runs out on you. At night they come out of the sea: about half of those who can drink go to empty it, the rest go for what you built, and they only bother with you if you're close or hurt them. Drunk dry, it stays that way for twenty seconds. From day 2 the odd one tries it by day too. Go down, and your bag stays where you fell. The game saves itself in the browser.
 
 **The first boss (spoilers).** The Cloud has everybody's water. Build a signal mast, well away from home, and switch it on by day. While it's up the hydrants run dry, so bring full rain barrels; packets put out in the air give a little back. It comes down after every round and leaks: fill up and hit the red core. If you go down it leaves, and the mast calls it back. Beat it and the firewall on the eastern causeway falls. Behind it is the Boiler District, with copper, Pyros, and three new recipes: pressure cannon, sprinkler and sea filter.
 
@@ -36,7 +36,7 @@ A day is five minutes and a night two and a half. At night they come out of the 
 - From Jon Hose 2, nearly as they were: `rig`, `look`, `fx`, `hose`, `audio`, `input`, `assets`, `util`, `cloudface`, plus the poses in `player.js` and `foes.js`.
 
 ## Tests
-`npm test` checks the rules. `npm run test:play`, `test:boss`, `test:slayer` and `test:ass` play the game in Chromium and need Playwright; `SHOTS=folder` keeps pictures. `BOT=3 node test/assman.js` only lets a simple player fight him three times, for tuning.
+`npm test` checks the rules. `npm run test:play`, `test:boss`, `test:slayer`, `test:ass` and `test:night` play the game in Chromium and need Playwright; `SHOTS=folder` keeps pictures. `BOT=3 node test/assman.js` only lets a simple player fight him three times, and `SIM=1,2,4 node test/night.js` plays those nights, for tuning.
 
 ## Not in yet
 More bosses and the districts they open.

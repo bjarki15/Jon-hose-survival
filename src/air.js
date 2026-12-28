@@ -13,7 +13,7 @@ export class Jet {
 /** Drifts over whatever is in the way and lets go above it. Pops when it dies, and that hurts everybody else too. */
 export class Gasbag extends Foe {
   constructor(k, p, raid) { super(k, p, raid); this.fl = rnd(6); this.alt = rnd(2.4, 3.4); this.pos.y += 1.5; this.ground = false; this.spin = 0; }
-  hurt(d, dx = 0, dz = 0, kb = 0, up = 0, soft = 0) { if (this.dead) return; this.hp -= d; this.angry = G.t + 12; this.flash = soft ? Math.max(this.flash, 0.12) : 1; const k = soft ? 0.5 : kb ? 1.5 : 0; this.vel.x += dx * kb * k; this.vel.z += dz * kb * k; if (!soft) play('pop'); if (kb > 6 && !soft) this.set('launch'); if (this.hp <= 0) this.die(dx, dz); }
+  hurt(d, dx = 0, dz = 0, kb = 0, up = 0, soft = 0) { if (this.dead) return; this.hp -= d; this.angry = G.t + (this.raid ? 5 : 12); this.flash = soft ? Math.max(this.flash, 0.12) : 1; const k = soft ? 0.5 : kb ? 1.5 : 0; this.vel.x += dx * kb * k; this.vel.z += dz * kb * k; if (!soft) play('pop'); if (kb > 6 && !soft) this.set('launch'); if (this.hp <= 0) this.die(dx, dz); }
   die(dx, dz) { super.die(dx, dz); const p = this.pos; play('gas'); play('boom'); G.fx.ring({ x: p.x, y: p.y - 0.4, z: p.z }, 4.5, 0.4, 0xa9d368, { w: 0.25 }); for (let i = 0; i < 26; i++) { const a = rnd(6.28), s = rnd(3, 9); G.fx.smoke.add(p.x, p.y + 0.5, p.z, Math.cos(a) * s, rnd(-2, 4), Math.sin(a) * s, 0.5, 1.4, rnd(0.6, 1.1), 0.5, 0.72, 0.28, 0.32, 0, 2); }
     for (const e of [...G.enemies]) { const x = e.pos.x - p.x, z = e.pos.z - p.z, l = Math.hypot(x, z, e.pos.y - p.y) || 1; if (e !== this && !e.dead && l < 4.5) e.hurt(35, x / l, z / l, 9, 4); } this.remove(); }
   update(dt) {
