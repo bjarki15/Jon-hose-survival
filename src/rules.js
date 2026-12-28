@@ -1,6 +1,6 @@
 // The rules of the game, with nothing in here that needs a browser. Every number you might want to tune is in this file.
 
-export const MATS = { wood: 'Wood', scrap: 'Scrap', rubber: 'Rubber', sludge: 'Sludge' };
+export const MATS = { wood: 'Wood', scrap: 'Scrap', rubber: 'Rubber', sludge: 'Sludge', copper: 'Copper' };
 export const ITEMS = { ...MATS, melon: 'Melon' };
 
 /** Seconds. A day starts at dawn; the night is the last part of it. */
@@ -22,9 +22,10 @@ export const NODES = {
   palm: { item: 'wood', units: 4, hp: 80, r: 0.34, h: 5, back: 2, name: 'Palm' },
   car: { item: 'scrap', units: 6, hp: 140, r: 1.35, h: 1.3, back: 3, name: 'Wreck' },
   tyres: { item: 'rubber', units: 5, hp: 90, r: 0.62, h: 1.1, back: 2, name: 'Tyres' },
+  boiler: { item: 'copper', units: 5, hp: 170, r: 0.6, h: 1.25, back: 3, name: 'Old boiler' },
 };
 
-/** Everything you can make. place: stands on the ground. up: improves Jon, `max` times. bench: needs a workbench within reach. */
+/** Everything you can make. place: stands on the ground. up: improves Jon, `max` times. bench: needs a workbench within reach. after: only on the list once that boss is beaten. */
 export const RECIPES = {
   bench: { name: 'Workbench', cost: { wood: 10, scrap: 4 }, place: 1, hp: 220, r: 0.95, h: 1.05, does: 'Unlocks the rest of the list. You wake up here if you go down.' },
   planter: { name: 'Planter', cost: { wood: 6, rubber: 2 }, place: 1, hp: 90, r: 0.8, h: 0.9, does: 'Hose it down and it grows melons.' },
@@ -32,6 +33,10 @@ export const RECIPES = {
   lamp: { name: 'Street lamp', cost: { wood: 2, scrap: 4, sludge: 1 }, place: 1, hp: 80, r: 0.22, h: 3.4, does: 'Whoever walks in its light is slower.' },
   barrel: { name: 'Rain barrel', cost: { wood: 6, scrap: 5, rubber: 2 }, bench: 1, place: 1, hp: 130, r: 0.62, h: 1.5, does: 'Collects dew. Your own hydrant, on a small scale.' },
   turret: { name: 'Sprinkler turret', cost: { scrap: 8, rubber: 4, sludge: 3 }, bench: 1, place: 1, hp: 160, r: 0.6, h: 1.3, does: 'Sprays anybody who comes near. Fill it with your hose.' },
+  mast: { name: 'Signal mast', cost: { scrap: 10, rubber: 4, sludge: 8 }, bench: 1, place: 1, hp: 200, r: 0.4, h: 4.4, does: 'Calls The Cloud, who has everybody’s water. Put it well away from home.' },
+  cannon: { name: 'Pressure cannon', cost: { copper: 6, scrap: 6, rubber: 4 }, bench: 1, place: 1, after: 'cloud', hp: 240, r: 0.75, h: 1.6, does: 'A sprinkler turret with twice the punch and a longer reach.' },
+  sprinkler: { name: 'Sprinkler', cost: { copper: 4, rubber: 4 }, bench: 1, place: 1, after: 'cloud', hp: 100, r: 0.3, h: 1.4, does: 'Waters planters, tops up turrets, puts out fires. Draws from any rain barrel nearby.' },
+  filter: { name: 'Sea filter', cost: { copper: 8, rubber: 4, sludge: 4 }, bench: 1, up: 1, max: 1, after: 'cloud', does: 'Stand in the sea to fill your tank.' },
   tank: { name: 'Bigger tank', cost: { scrap: 8, rubber: 8, sludge: 2 }, bench: 1, up: 1, max: 3, does: '+40 water on your back.' },
   nozzle: { name: 'Brass nozzle', cost: { scrap: 10, sludge: 6 }, bench: 1, up: 1, max: 3, does: '+30% damage, on enemies and on trees.' },
 };
@@ -40,6 +45,10 @@ export const WATER = {
   hydrant: { max: 130, fill: 1.2, reach: 2.6 }, holy: { max: 300, fill: 3, reach: 4.2 }, barrel: { max: 140, fill: 0.7, reach: 2.4 },
   flow: 70,              // per second into the tank
   turret: { max: 120, use: 9, range: 15, dps: 34 },
+  cannon: { max: 200, use: 13, range: 21, dps: 72 },
+  sprinkler: { max: 160, reach: 7, gives: 6 },   // gives: water per second to each thing that needs it
+  cloud: { max: 130, reach: 6.6 },               // what leaks out of The Cloud each time it comes down
+  sea: 32,                                       // per second through the sea filter
   planter: { max: 100, dry: 0.55, grow: 170, melons: 3 }, // dry: water lost per second. grow: seconds of being watered
 };
 export const REPAIR = { item: 'wood', n: 2, gives: 0.4 };
@@ -49,8 +58,13 @@ export const FOES = {
   mook: { hp: 62, speed: 5.4, dmg: 11, r: 0.46, h: 1.72, mass: 1, day: 1, w: 1, sludge: 1 },
   toad: { hp: 46, speed: 6.6, dmg: 7, r: 0.5, h: 0.95, mass: 0.75, day: 1, w: 0.6, sludge: 1 },
   charger: { hp: 210, speed: 4.3, dmg: 24, r: 0.62, h: 1.9, mass: 2.3, day: 2, w: 0.3, sludge: 3 },
+  pyro: { hp: 100, speed: 4.4, dmg: 13, r: 0.46, h: 1.72, mass: 1, day: 3, w: 0.4, sludge: 2, after: 'cloud' },
 };
 export const NIGHT = { alive: 14, count: (day) => Math.round(4 + day * 3) };
+
+/** The Cloud. drain: water per second it takes out of every hydrant while it is up. */
+export const CLOUD = { hp: 3200, core: 2.1, body: 0.8, bolt: 16, packet: 10, wave: 13, slam: 26, drain: 8, down: 5.6, home: 60 };
+export const FIRE = { r: 1.6, life: 9, jon: 9, built: 7 }; // damage per second
 
 export const GOALS = [
   { id: 'fill', text: 'Fill your tank at a hydrant' },
@@ -60,11 +74,16 @@ export const GOALS = [
   { id: 'planter', text: 'Build a planter and water it' },
   { id: 'night', text: 'Survive the night' },
   { id: 'turret', text: 'Build a sprinkler turret' },
+  { id: 'mast', text: 'Build a signal mast, well away from home' },
+  { id: 'cloud', text: 'Switch the mast on by day and beat The Cloud' },
+  { id: 'copper', text: 'Cross the causeway and break boilers: 4 copper', need: ['copper', 4], at: [100, 0] },
   { id: 'five', text: 'Make it to day 5' },
 ];
 
 export const newInv = () => Object.fromEntries(Object.keys(ITEMS).map((k) => [k, 0]));
 export const missing = (inv, cost) => Object.entries(cost).filter(([k, n]) => (inv[k] || 0) < n).map(([k, n]) => [k, n - (inv[k] || 0)]);
+/** What's on the list, given who has been beaten. */
+export const known = (beaten) => Object.keys(RECIPES).filter((k) => !RECIPES[k].after || beaten.has(RECIPES[k].after));
 /** Why you can't make this right now, or null when you can. */
 export function blocked(id, inv, ups, nearBench) {
   const r = RECIPES[id];
@@ -100,5 +119,5 @@ export function live(b, dt, sinceHit) {
 export const SAVE_V = 1;
 /** Anything unreadable, or from another version, counts as no save. */
 export function readSave(text) {
-  try { const s = JSON.parse(text); if (!s || s.v !== SAVE_V || !Number.isFinite(s.time) || !Array.isArray(s.built) || !s.p) return null; s.inv = { ...newInv(), ...s.inv }; s.built = s.built.filter((b) => RECIPES[b.k]?.place); return s; } catch (e) { return null; }
+  try { const s = JSON.parse(text); if (!s || s.v !== SAVE_V || !Number.isFinite(s.time) || !Array.isArray(s.built) || !s.p) return null; s.inv = { ...newInv(), ...s.inv }; s.beaten = Array.isArray(s.beaten) ? s.beaten : []; s.built = s.built.filter((b) => RECIPES[b.k]?.place); return s; } catch (e) { return null; }
 }
