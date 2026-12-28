@@ -1,15 +1,17 @@
 // Things that fly or burn: The Cloud's packets, the Pyros' fire, and the ring that runs over the ground after a slam. Water stops the first two.
 import * as THREE from 'three'; import { G, V, rnd, clamp } from './util.js'; import { FIRE } from './rules.js'; import { play } from './audio.js';
-const glow = (...c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), toneMapped: false }), GEO = { fire: new THREE.IcosahedronGeometry(0.2, 1), packet: new THREE.OctahedronGeometry(0.32) }, MAT = { fire: [glow(5, 1.8, 0.4)], packet: [glow(0.3, 2.4, 3.4), glow(3.4, 0.6, 2), glow(3, 2, 0.3)] };
+const glow = (...c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), toneMapped: false }), GEO = { fire: new THREE.IcosahedronGeometry(0.2, 1), packet: new THREE.OctahedronGeometry(0.32), rock: new THREE.DodecahedronGeometry(0.4, 0) }, MAT = { fire: [glow(5, 1.8, 0.4)], packet: [glow(0.3, 2.4, 3.4), glow(3.4, 0.6, 2), glow(3, 2, 0.3)], rock: [new THREE.MeshStandardMaterial({ color: '#978d82', roughness: 0.95, flatShading: true })] };
 export class Shot {
   /** g: gravity. life: seconds. */
   constructor(kind, p, v, g, dmg, life) { Object.assign(this, { kind, p: p.clone(), v: v.clone(), g, dmg, life, t: 0, from: p.clone() }); this.m = new THREE.Mesh(GEO[kind], MAT[kind][Math.floor(rnd(MAT[kind].length))]); this.m.position.copy(p); G.scene.add(this.m); G.shots.push(this); }
   kill() { if (this.dead) return; this.dead = 1; G.scene.remove(this.m); }
   /** Put out in the air. A packet is made of stolen water, and that goes back where it belongs. */
-  douse(jon) { if (this.dead) return; this.kill(); play('douse'); G.fx.mist(this.p, 6, 0.4, 0.25); if (jon && this.kind === 'packet') { const P = G.player; P.water = Math.min(P.maxWater, P.water + 4); G.fx.splash(this.p, 14, 5); } }
-  update(dt) { this.t += dt; const p = this.p, P = G.player; this.v.y -= this.g * dt; p.addScaledVector(this.v, dt); this.m.position.copy(p); this.m.rotation.set(this.t * 5, this.t * 7, 0); if (this.kind === 'fire') G.fx.flame(p.x, p.y, p.z, 0.7); else if (rnd() < 0.6) G.fx.glow.add(p.x, p.y, p.z, 0, 0, 0, 0.16, -0.2, 0.3, 0.2, 0.6, 1, 0.7);
+  douse(jon) { if (this.dead || this.kind === 'rock') return; this.kill(); play('douse'); G.fx.mist(this.p, 6, 0.4, 0.25); if (jon && this.kind === 'packet') { const P = G.player; P.water = Math.min(P.maxWater, P.water + 4); G.fx.splash(this.p, 14, 5); } }
+  /** Hit by a blast. That does for rocks too. */
+  blasted() { if (this.kind !== 'rock') return this.douse(1); this.kill(); play('shatter'); G.fx.dust(this.p, 12, 5); }
+  update(dt) { this.t += dt; const p = this.p, P = G.player; this.v.y -= this.g * dt; p.addScaledVector(this.v, dt); this.m.position.copy(p); this.m.rotation.set(this.t * 5, this.t * 7, 0); if (this.kind === 'fire') G.fx.flame(p.x, p.y, p.z, 0.7); else if (this.kind === 'packet' && rnd() < 0.6) G.fx.glow.add(p.x, p.y, p.z, 0, 0, 0, 0.16, -0.2, 0.3, 0.2, 0.6, 1, 0.7);
     if (Math.hypot(p.x - P.pos.x, p.z - P.pos.z) < 0.62 && p.y > P.pos.y - 0.2 && p.y < P.pos.y + 2) { if (P.inv <= 0) P.hurt(this.dmg, this.from, 5); return this.land(); } if (this.t > this.life) return this.kill(); if (p.y < G.world.ground(p.x, p.z) || p.y < 0) return this.land(); if (this.t > 0.15) { const c = G.world.at(p.x, p.y, p.z, 0.1); if (c) { if (c.built) c.built.hurt(this.dmg); this.land(); } } }
-  land() { const p = this.p; this.kill(); if (this.kind === 'fire' && G.world.ground(p.x, p.z) > 0) { play('ignite'); burn(p.x, p.z); } else G.fx.sparks(p, 10, 5, [0.4, 0.8, 1.2]); }
+  land() { const p = this.p; this.kill(); if (this.kind === 'fire' && G.world.ground(p.x, p.z) > 0) { play('ignite'); burn(p.x, p.z); } else if (this.kind === 'rock') { play('slam'); G.fx.dust(p, 14, 5); } else G.fx.sparks(p, 10, 5, [0.4, 0.8, 1.2]); }
 }
 /** A patch of fire. One that lands in another only keeps it going. */
 export const burn = (x, z) => { const o = G.fires.find((f) => Math.hypot(f.x - x, f.z - z) < FIRE.r); if (o) { o.t = 0; return; } if (G.fires.length < 16) G.fires.push({ x, z, y: G.world.ground(x, z), r: FIRE.r, t: 0, hp: 1 }); };

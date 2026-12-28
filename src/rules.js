@@ -1,7 +1,9 @@
 // The rules of the game, with nothing in here that needs a browser. Every number you might want to tune is in this file.
 
-export const MATS = { wood: 'Wood', scrap: 'Scrap', rubber: 'Rubber', sludge: 'Sludge', copper: 'Copper' };
+export const MATS = { wood: 'Wood', scrap: 'Scrap', rubber: 'Rubber', sludge: 'Sludge', copper: 'Copper', stone: 'Stone' };
 export const ITEMS = { ...MATS, melon: 'Melon' };
+/** Not shown until he has some, or the way to it is open. */
+export const HIDDEN = { copper: 'cloud', stone: 'slayer' };
 
 /** Seconds. A day starts at dawn; the night is the last part of it. */
 export const CLOCK = { day: 300, night: 150, dusk: 24 };
@@ -23,26 +25,32 @@ export const NODES = {
   car: { item: 'scrap', units: 6, hp: 140, r: 1.35, h: 1.3, back: 3, name: 'Wreck' },
   tyres: { item: 'rubber', units: 5, hp: 90, r: 0.62, h: 1.1, back: 2, name: 'Tyres' },
   boiler: { item: 'copper', units: 5, hp: 170, r: 0.6, h: 1.25, back: 3, name: 'Old boiler' },
+  rubble: { item: 'stone', units: 6, hp: 200, r: 0.95, h: 1.05, back: 3, name: 'Rubble' },
 };
 
-/** Everything you can make. place: stands on the ground. up: improves Jon, `max` times. bench: needs a workbench within reach. after: only on the list once that boss is beaten. */
+/** Everything you can make. place: stands on the ground. up: improves Jon, `max` times. bench: needs a workbench within reach. calls: brings a boss, and nothing can hurt it while there is one. wall: may stand right next to another one. after: only on the list once that boss is beaten. */
 export const RECIPES = {
   bench: { name: 'Workbench', cost: { wood: 10, scrap: 4 }, place: 1, hp: 220, r: 0.95, h: 1.05, does: 'Unlocks the rest of the list. You wake up here if you go down.' },
   planter: { name: 'Planter', cost: { wood: 6, rubber: 2 }, place: 1, hp: 90, r: 0.8, h: 0.9, does: 'Hose it down and it grows melons.' },
-  wall: { name: 'Barricade', cost: { wood: 5 }, place: 1, hp: 200, box: [1.5, 0.22], r: 1.5, h: 1.7, does: 'They have to break it to get past it.' },
+  wall: { name: 'Barricade', cost: { wood: 5 }, place: 1, wall: 1, hp: 200, box: [1.5, 0.22], r: 1.5, h: 1.7, does: 'They have to break it to get past it.' },
   lamp: { name: 'Street lamp', cost: { wood: 2, scrap: 4, sludge: 1 }, place: 1, hp: 80, r: 0.22, h: 3.4, does: 'Whoever walks in its light is slower.' },
   barrel: { name: 'Rain barrel', cost: { wood: 6, scrap: 5, rubber: 2 }, bench: 1, place: 1, hp: 130, r: 0.62, h: 1.5, does: 'Collects dew. Your own hydrant, on a small scale.' },
   turret: { name: 'Sprinkler turret', cost: { scrap: 8, rubber: 4, sludge: 3 }, bench: 1, place: 1, hp: 160, r: 0.6, h: 1.3, does: 'Sprays anybody who comes near. Fill it with your hose.' },
-  mast: { name: 'Signal mast', cost: { scrap: 10, rubber: 4, sludge: 8 }, bench: 1, place: 1, hp: 200, r: 0.4, h: 4.4, does: 'Calls The Cloud, who has everybody’s water. Put it well away from home.' },
+  mast: { name: 'Signal mast', cost: { scrap: 10, rubber: 4, sludge: 8 }, bench: 1, place: 1, calls: 1, hp: 200, r: 0.4, h: 4.4, does: 'Calls The Cloud, who has everybody’s water. Put it well away from home.' },
   cannon: { name: 'Pressure cannon', cost: { copper: 6, scrap: 6, rubber: 4 }, bench: 1, place: 1, after: 'cloud', hp: 240, r: 0.75, h: 1.6, does: 'A sprinkler turret with twice the punch and a longer reach.' },
   sprinkler: { name: 'Sprinkler', cost: { copper: 4, rubber: 4 }, bench: 1, place: 1, after: 'cloud', hp: 100, r: 0.3, h: 1.4, does: 'Waters planters, tops up turrets, puts out fires. Draws from any rain barrel nearby.' },
   filter: { name: 'Sea filter', cost: { copper: 8, rubber: 4, sludge: 4 }, bench: 1, up: 1, max: 1, after: 'cloud', does: 'Stand in the sea to fill your tank.' },
+  table: { name: 'Pool table', cost: { copper: 10, wood: 12, rubber: 4 }, bench: 1, place: 1, calls: 1, after: 'cloud', hp: 260, box: [1.45, 0.8], r: 1.6, h: 0.95, does: 'The Slayer can’t walk past one. Put it well away from home, near water, and rack them up after dark.' },
+  stonewall: { name: 'Stone wall', cost: { stone: 6 }, place: 1, wall: 1, fireproof: 1, after: 'slayer', hp: 760, box: [1.5, 0.3], r: 1.5, h: 1.9, does: 'Nearly four barricades’ worth of wall, and it doesn’t burn.' },
+  well: { name: 'Well', cost: { stone: 12, copper: 6, rubber: 4 }, bench: 1, place: 1, after: 'slayer', hp: 320, r: 0.95, h: 1.1, does: 'A hydrant of your own. Fills itself, and sprinklers can draw from it.' },
+  pads: { name: 'Rubble pads', cost: { stone: 6, rubber: 8, sludge: 6 }, bench: 1, up: 1, max: 3, after: 'slayer', does: '-15% damage taken.' },
   tank: { name: 'Bigger tank', cost: { scrap: 8, rubber: 8, sludge: 2 }, bench: 1, up: 1, max: 3, does: '+40 water on your back.' },
   nozzle: { name: 'Brass nozzle', cost: { scrap: 10, sludge: 6 }, bench: 1, up: 1, max: 3, does: '+30% damage, on enemies and on trees.' },
 };
 
 export const WATER = {
   hydrant: { max: 130, fill: 1.2, reach: 2.6 }, holy: { max: 300, fill: 3, reach: 4.2 }, barrel: { max: 140, fill: 0.7, reach: 2.4 },
+  well: { max: 260, fill: 4, reach: 2.6 },
   flow: 70,              // per second into the tank
   turret: { max: 120, use: 9, range: 15, dps: 34 },
   cannon: { max: 200, use: 13, range: 21, dps: 72 },
@@ -51,6 +59,9 @@ export const WATER = {
   sea: 32,                                       // per second through the sea filter
   planter: { max: 100, dry: 0.55, grow: 170, melons: 3 }, // dry: water lost per second. grow: seconds of being watered
 };
+/** What Jon starts with, of everything that improves him. */
+export const UPS = { tank: 0, nozzle: 0, filter: 0, pads: 0 };
+export const PAD = 0.15;
 export const REPAIR = { item: 'wood', n: 2, gives: 0.4 };
 
 /** Who comes. day: the first night they turn up. */
@@ -58,12 +69,15 @@ export const FOES = {
   mook: { hp: 62, speed: 5.4, dmg: 11, r: 0.46, h: 1.72, mass: 1, day: 1, w: 1, sludge: 1 },
   toad: { hp: 46, speed: 6.6, dmg: 7, r: 0.5, h: 0.95, mass: 0.75, day: 1, w: 0.6, sludge: 1 },
   charger: { hp: 210, speed: 4.3, dmg: 24, r: 0.62, h: 1.9, mass: 2.3, day: 2, w: 0.3, sludge: 3 },
-  pyro: { hp: 100, speed: 4.4, dmg: 13, r: 0.46, h: 1.72, mass: 1, day: 3, w: 0.4, sludge: 2, after: 'cloud' },
+  pyro: { hp: 100, speed: 4.4, dmg: 13, r: 0.46, h: 1.72, mass: 1, day: 3, w: 0.4, sludge: 2, after: 'cloud', throws: 'fire' },
+  rubbler: { hp: 230, speed: 3.5, dmg: 18, r: 0.6, h: 1.95, mass: 2.4, day: 4, w: 0.35, sludge: 3, after: 'slayer', throws: 'rock' },
 };
 export const NIGHT = { alive: 14, count: (day) => Math.round(4 + day * 3) };
 
 /** The Cloud. drain: water per second it takes out of every hydrant while it is up. */
 export const CLOUD = { hp: 3200, core: 2.1, body: 0.8, bolt: 16, packet: 10, wave: 13, slam: 26, drain: 8, down: 5.6, home: 60 };
+/** The Slayer. hot: what gets through while he burns. open: while he lies there, put out. put: hose damage it takes to put him out, and how much more with each round. relight: per second, when nobody is spraying him. back: what his own ball does to him. */
+export const SLAYER = { hp: 4000, hot: 0.35, open: 1.6, head: 1.5, put: 230, more: 45, relight: 0.07, down: 5, ball: 12, back: 120, dash: 15, boom: 15, sweep: 16, crack: 10, eight: 24, home: 42 };
 export const FIRE = { r: 1.6, life: 9, jon: 9, built: 7 }; // damage per second
 
 export const GOALS = [
@@ -77,6 +91,9 @@ export const GOALS = [
   { id: 'mast', text: 'Build a signal mast, well away from home' },
   { id: 'cloud', text: 'Switch the mast on by day and beat The Cloud' },
   { id: 'copper', text: 'Cross the causeway and break boilers: 4 copper', need: ['copper', 4], at: [100, 0] },
+  { id: 'table', text: 'Build a pool table, well away from home' },
+  { id: 'slayer', text: 'Rack them up after dark and beat The Slayer' },
+  { id: 'stone', text: 'North from the Boiler District: 4 stone', need: ['stone', 4], at: [138, -50] },
   { id: 'five', text: 'Make it to day 5' },
 ];
 
