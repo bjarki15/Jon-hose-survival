@@ -1,9 +1,9 @@
 // The rules of the game, with nothing in here that needs a browser. Every number you might want to tune is in this file.
 
-export const MATS = { wood: 'Wood', scrap: 'Scrap', rubber: 'Rubber', sludge: 'Sludge', copper: 'Copper', stone: 'Stone' };
+export const MATS = { wood: 'Wood', scrap: 'Scrap', rubber: 'Rubber', sludge: 'Sludge', copper: 'Copper', stone: 'Stone', gold: 'Gold' };
 export const ITEMS = { ...MATS, melon: 'Melon' };
 /** Not shown until he has some, or the way to it is open. */
-export const HIDDEN = { copper: 'cloud', stone: 'slayer' };
+export const HIDDEN = { copper: 'cloud', stone: 'slayer', gold: 'ass' };
 
 /** Seconds. A day starts at dawn; the night is the last part of it. */
 export const CLOCK = { day: 300, night: 150, dusk: 24 };
@@ -26,6 +26,7 @@ export const NODES = {
   tyres: { item: 'rubber', units: 5, hp: 90, r: 0.62, h: 1.1, back: 2, name: 'Tyres' },
   boiler: { item: 'copper', units: 5, hp: 170, r: 0.6, h: 1.25, back: 3, name: 'Old boiler' },
   rubble: { item: 'stone', units: 6, hp: 200, r: 0.95, h: 1.05, back: 3, name: 'Rubble' },
+  taps: { item: 'gold', units: 4, hp: 230, r: 0.62, h: 1.6, back: 3, name: 'Golden taps' },
 };
 
 /** Everything you can make. place: stands on the ground. up: improves Jon, `max` times. bench: needs a workbench within reach. calls: brings a boss, and nothing can hurt it while there is one. wall: may stand right next to another one. after: only on the list once that boss is beaten. */
@@ -44,6 +45,10 @@ export const RECIPES = {
   stonewall: { name: 'Stone wall', cost: { stone: 6 }, place: 1, wall: 1, fireproof: 1, after: 'slayer', hp: 760, box: [1.5, 0.3], r: 1.5, h: 1.9, does: 'Nearly four barricades’ worth of wall, and it doesn’t burn.' },
   well: { name: 'Well', cost: { stone: 12, copper: 6, rubber: 4 }, bench: 1, place: 1, after: 'slayer', hp: 320, r: 0.95, h: 1.1, does: 'A hydrant of your own. Fills itself, and sprinklers can draw from it.' },
   pads: { name: 'Rubble pads', cost: { stone: 6, rubber: 8, sludge: 6 }, bench: 1, up: 1, max: 3, after: 'slayer', does: '-15% damage taken.' },
+  throne: { name: 'Marble throne', cost: { stone: 14, copper: 8, sludge: 8 }, bench: 1, place: 1, calls: 1, after: 'slayer', hp: 320, r: 0.95, h: 1.6, does: 'Ass Man thinks he has the only throne there is. Put it well away from home, near water. Fill it up and pull the chain, by day.' },
+  fountain: { name: 'Fountain', cost: { gold: 6, stone: 12, copper: 6 }, bench: 1, place: 1, after: 'ass', hp: 520, r: 1.35, h: 1, does: 'Fills fast, sprinklers can draw from it, and your wounds close while you stand by it.' },
+  geyser: { name: 'Geyser', cost: { gold: 4, copper: 4, rubber: 4 }, bench: 1, place: 1, fireproof: 1, after: 'ass', hp: 260, r: 0.85, h: 0.14, does: 'Whoever walks over it goes up in the air. Fill it with your hose. Jump on it yourself and so do you.' },
+  valve: { name: 'Golden valve', cost: { gold: 4, copper: 6, rubber: 4 }, bench: 1, up: 1, max: 2, after: 'ass', does: 'A blast takes 25% less water.' },
   tank: { name: 'Bigger tank', cost: { scrap: 8, rubber: 8, sludge: 2 }, bench: 1, up: 1, max: 3, does: '+40 water on your back.' },
   nozzle: { name: 'Brass nozzle', cost: { scrap: 10, sludge: 6 }, bench: 1, up: 1, max: 3, does: '+30% damage, on enemies and on trees.' },
 };
@@ -51,6 +56,8 @@ export const RECIPES = {
 export const WATER = {
   hydrant: { max: 130, fill: 1.2, reach: 2.6 }, holy: { max: 300, fill: 3, reach: 4.2 }, barrel: { max: 140, fill: 0.7, reach: 2.4 },
   well: { max: 260, fill: 4, reach: 2.6 },
+  fountain: { max: 300, fill: 8, reach: 3.6, heals: 3 },   // heals: health per second
+  throne: { max: 100 }, geyser: { max: 120, use: 20 },     // use: water per launch
   flow: 70,              // per second into the tank
   turret: { max: 120, use: 9, range: 15, dps: 34 },
   cannon: { max: 200, use: 13, range: 21, dps: 72 },
@@ -60,8 +67,8 @@ export const WATER = {
   planter: { max: 100, dry: 0.55, grow: 170, melons: 3 }, // dry: water lost per second. grow: seconds of being watered
 };
 /** What Jon starts with, of everything that improves him. */
-export const UPS = { tank: 0, nozzle: 0, filter: 0, pads: 0 };
-export const PAD = 0.15;
+export const UPS = { tank: 0, nozzle: 0, filter: 0, pads: 0, valve: 0 };
+export const PAD = 0.15, VALVE = 0.25;
 export const REPAIR = { item: 'wood', n: 2, gives: 0.4 };
 
 /** Who comes. day: the first night they turn up. */
@@ -71,6 +78,8 @@ export const FOES = {
   charger: { hp: 210, speed: 4.3, dmg: 24, r: 0.62, h: 1.9, mass: 2.3, day: 2, w: 0.3, sludge: 3 },
   pyro: { hp: 100, speed: 4.4, dmg: 13, r: 0.46, h: 1.72, mass: 1, day: 3, w: 0.4, sludge: 2, after: 'cloud', throws: 'fire' },
   rubbler: { hp: 230, speed: 3.5, dmg: 18, r: 0.6, h: 1.95, mass: 2.4, day: 4, w: 0.35, sludge: 3, after: 'slayer', throws: 'rock' },
+  gasbag: { hp: 95, speed: 3.4, dmg: 7, r: 0.55, h: 1.3, mass: 0.8, day: 5, w: 0.35, sludge: 2, after: 'ass' },
+  bidet: { hp: 190, speed: 0, dmg: 6, r: 0.62, h: 1.35, mass: 9, day: 1e9, w: 0, sludge: 3 }, // never in a raid: it can't walk
 };
 export const NIGHT = { alive: 14, count: (day) => Math.round(4 + day * 3) };
 
@@ -78,6 +87,8 @@ export const NIGHT = { alive: 14, count: (day) => Math.round(4 + day * 3) };
 export const CLOUD = { hp: 3200, core: 2.1, body: 0.8, bolt: 16, packet: 10, wave: 13, slam: 26, drain: 8, down: 5.6, home: 60 };
 /** The Slayer. hot: what gets through while he burns. open: while he lies there, put out. put: hose damage it takes to put him out, and how much more with each round. relight: per second, when nobody is spraying him. back: what his own ball does to him. */
 export const SLAYER = { hp: 4000, hot: 0.35, open: 1.6, head: 1.5, put: 230, more: 45, relight: 0.07, down: 5, ball: 12, back: 120, dash: 15, boom: 15, sweep: 16, crack: 10, eight: 24, home: 42 };
+/** Ass Man. shut: what gets through while nothing is wrong with him. open: while he's down. bowl: water into the open bowl before it runs over, and leak: how much of that drains away again per second. wall: how long he sits there after flying into something. */
+export const ASS = { hp: 3600, shut: 0.5, open: 1.6, head: 1.5, bowl: 230, leak: 0.03, over: 5, wall: 4, winded: 2.6, stomp: 18, flush: 22, jet: 7, toss: 15, hip: 18, bolt: 12, clap: 21, drop: 20, wave: 13, built: 130, home: 40 };
 export const FIRE = { r: 1.6, life: 9, jon: 9, built: 7 }; // damage per second
 
 export const GOALS = [
@@ -94,6 +105,9 @@ export const GOALS = [
   { id: 'table', text: 'Build a pool table, well away from home' },
   { id: 'slayer', text: 'Rack them up after dark and beat The Slayer' },
   { id: 'stone', text: 'North from the Boiler District: 4 stone', need: ['stone', 4], at: [138, -50] },
+  { id: 'throne', text: 'Build a marble throne, well away from home' },
+  { id: 'ass', text: 'Fill it, pull the chain by day and beat Ass Man' },
+  { id: 'gold', text: 'South from the Boiler District, up the stairs: 4 gold', need: ['gold', 4], at: [146, 34] },
   { id: 'five', text: 'Make it to day 5' },
 ];
 

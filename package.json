@@ -9,6 +9,7 @@
     "test": "node --test test/rules.test.js",
     "test:play": "node test/play.js",
     "test:boss": "node test/boss.js",
-    "test:slayer": "node test/slayer.js"
+    "test:slayer": "node test/slayer.js",
+    "test:ass": "node test/assman.js"
   }
 }

@@ -1,0 +1,40 @@
+// What lives on Cloudline: the Gasbag, which floats over walls, and the Bidet, which doesn't go anywhere. Both come from Jon Hose 2. Ass Man's throne uses the same jet.
+import { G, V, clamp, damp, rnd, angDiff } from './util.js'; import { Foe, KIND } from './foes.js'; import { Stream } from './hose.js'; import { burn } from './shots.js'; import { play } from './audio.js';
+const O = V(0, 0, 0);
+/** Water that's against you. It hurts and it shoves, but it's still water: some of it ends up in Jon's tank. */
+export class Jet {
+  constructor(dmg) { this.dmg = dmg; this.s = new Stream(G.scene); }
+  set(dt, on, o, dir) { this.from = o; this.s.emit(dt, on, o, dir, O, 1.6); if (on || this.s.nodes.length) this.s.step(dt, (n, x, y, z) => this.hit(n, x, y, z)); else this.s.tube.mesh.visible = false; }
+  hit(n, ox, oy, oz) { const P = G.player, W = G.world, p = P.pos; for (const k of [0.34, 0.67, 1]) { const x = ox + (n.x - ox) * k, y = oy + (n.y - oy) * k, z = oz + (n.z - oz) * k, wet = () => { G.fx.splash({ x, y, z }, 2, 5, -n.vx / 50, 0.4, -n.vz / 50); return true; };
+    if (!P.dead && Math.hypot(x - p.x, z - p.z) < 0.62 && y > p.y - 0.1 && y < p.y + 1.9) { if (P.boostT > 0) return false; const l = Math.hypot(n.vx, n.vz) || 1; P.vel.x += n.vx / l * 0.5; P.vel.z += n.vz / l * 0.5; P.water = Math.min(P.maxWater, P.water + 0.22); if (P.inv <= 0) P.hurt(this.dmg, null); return wet(); }
+    const c = W.at(x, y, z, 0.05); if (c) { if (c.built) { c.built.scorch(0.12); c.built.wet(0.1); } return wet(); } if (y < Math.max(0, W.ground(x, z))) { if (rnd() < 0.5) G.fx.splash({ x, y: Math.max(0, W.ground(x, z)) + 0.04, z }, 2, 4); return true; } } return false; }
+  remove() { G.scene.remove(this.s.tube.mesh); }
+}
+/** Drifts over whatever is in the way and lets go above it. Pops when it dies, and that hurts everybody else too. */
+export class Gasbag extends Foe {
+  constructor(k, p, raid) { super(k, p, raid); this.fl = rnd(6); this.alt = rnd(2.4, 3.4); this.pos.y += 1.5; this.ground = false; this.spin = 0; }
+  hurt(d, dx = 0, dz = 0, kb = 0, up = 0, soft = 0) { if (this.dead) return; this.hp -= d; this.angry = G.t + 12; this.flash = soft ? Math.max(this.flash, 0.12) : 1; const k = soft ? 0.5 : kb ? 1.5 : 0; this.vel.x += dx * kb * k; this.vel.z += dz * kb * k; if (!soft) play('pop'); if (kb > 6 && !soft) this.set('launch'); if (this.hp <= 0) this.die(dx, dz); }
+  die(dx, dz) { super.die(dx, dz); const p = this.pos; play('gas'); play('boom'); G.fx.ring({ x: p.x, y: p.y - 0.4, z: p.z }, 4.5, 0.4, 0xa9d368, { w: 0.25 }); for (let i = 0; i < 26; i++) { const a = rnd(6.28), s = rnd(3, 9); G.fx.smoke.add(p.x, p.y + 0.5, p.z, Math.cos(a) * s, rnd(-2, 4), Math.sin(a) * s, 0.5, 1.4, rnd(0.6, 1.1), 0.5, 0.72, 0.28, 0.32, 0, 2); }
+    for (const e of [...G.enemies]) { const x = e.pos.x - p.x, z = e.pos.z - p.z, l = Math.hypot(x, z, e.pos.y - p.y) || 1; if (e !== this && !e.dead && l < 4.5) e.hurt(35, x / l, z / l, 9, 4); } this.remove(); }
+  update(dt) {
+    this.t += dt; this.fl += dt; this.cd -= dt; this.stagger -= dt; this.flash = Math.max(0, this.flash - dt * 6); this.soak = Math.max(0, this.soak - dt * 0.09); const p = this.pos, v = this.vel, W = G.world, T = this.pickTarget(), under = Math.max(0, W.floor(p.x, p.z, p.y + 0.3)), want = under + this.alt + Math.sin(this.fl * 1.7) * 0.35 - this.soak * 1.6;
+    if (this.state === 'launch') { v.x *= Math.exp(-1.1 * dt); v.z *= Math.exp(-1.1 * dt); this.spin += dt * 11; if (this.t > 1.2) this.set('move'); }
+    else { this.spin = damp(this.spin % 6.283, 0, 6, dt); let ax = 0, az = 0; if (T) { const dx = T.p.x - p.x, dz = T.p.z - p.z, d = Math.hypot(dx, dz) || 1; this.yaw += angDiff(this.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 5); if (this.state === 'wind') { if (this.t > 0.9) { burn(this.gx, this.gz, 1); play('gas'); this.set('move'); this.cd = rnd(4, 6); } } else { const near = d - T.r < 1.5, k = near ? 0 : 1; ax = dx / d * k * this.d.speed; az = dz / d * k * this.d.speed; if (this.cd <= 0 && d - T.r < 4) { this.set('wind'); play('wind'); this.gx = T.p.x + (T.who.vel ? T.who.vel.x * 0.5 : 0); this.gz = T.p.z + (T.who.vel ? T.who.vel.z * 0.5 : 0); G.fx.ring({ x: this.gx, y: Math.max(0, W.ground(this.gx, this.gz)) + 0.08, z: this.gz }, 2.5, 0.9, 0xa9e04a, { fill: 1, r0: 2.5, lin: 1, w: 0.09, bad: 1 }); } } } else { const a = this.fl * 0.3; ax = Math.cos(a) * 1.2; az = Math.sin(a) * 1.2; this.yaw += dt * 0.3; } const slow = this.stagger > 0 ? 0.45 : 1; v.x = damp(v.x, ax * slow, 2.5, dt); v.z = damp(v.z, az * slow, 2.5, dt); }
+    v.y = damp(v.y, (want - p.y) * 2.4, 4, dt); p.addScaledVector(v, dt); W.collide(p, this.r, this.h); for (const e of G.enemies) if (e !== this && !e.dead && e.kind === this.kind) { const x = p.x - e.pos.x, z = p.z - e.pos.z, l = Math.hypot(x, z); if (l < 1.7 && l > 0.01) { p.x += x / l * dt * 2; p.z += z / l * dt * 2; } }
+    const r = this.c.root, w = this.state === 'wind' ? this.t * 0.35 + Math.sin(this.t * 40) * 0.03 : 0, b = Math.sin(this.fl * 3.4) * 0.035; this.c.set('uFlash', this.flash); this.c.set('uWet', this.soak); r.position.copy(p); r.rotation.set(this.spin + clamp(Math.hypot(v.x, v.z) * 0.04, 0, 0.3), this.yaw, Math.sin(this.fl * 1.3) * 0.1, 'YXZ'); r.scale.set(1 + w + b, 1 + w * 0.6 - b, 1 + w + b); this.c.bones.nub.rotation.z = Math.sin(this.fl * 5) * 0.2;
+  }
+}
+/** Bolted to the floor. A blast plugs it for a while. */
+export class Bidet extends Foe {
+  constructor(k, p, raid) { super(k, p, raid); this.jet = new Jet(this.d.dmg); this.lid = 0; this.pit = 0; this.cd = rnd(0.6, 1.6); }
+  hurt(d, dx = 0, dz = 0, kb = 0, up = 0, soft = 0) { if (this.dead) return; this.hp -= d; this.angry = G.t + 12; this.flash = soft ? Math.max(this.flash, 0.12) : 1; if (!soft) { play('clank'); if (kb > 6) this.set('stun'); } if (this.hp <= 0) { this.die(dx, dz); play('shatter'); G.fx.dust(this.pos, 14, 5); this.remove(); } }
+  remove() { super.remove(); this.jet.remove(); }
+  update(dt) {
+    this.t += dt; this.cd -= dt; this.flash = Math.max(0, this.flash - dt * 6); this.soak = Math.max(0, this.soak - dt * 0.09); const P = G.player, p = this.pos, W = G.world, dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = Math.hypot(dx, dz) || 0.01, st = this.state; let on = 0, turn = 3; const f = W.ground(p.x, p.z); if (p.y > f) { this.vel.y -= 30 * dt; p.y = Math.max(f, p.y + this.vel.y * dt); if (p.y === f) { this.vel.y = 0; play('slam'); G.fx.dust(p, 12, 5); } }
+    if (st === 'move') { if (this.cd <= 0 && d < 20 && !P.dead) { this.set('wind'); play('charge'); } } else if (st === 'wind') { turn = this.t < 0.75 ? 2.4 : 0; if (this.t > 1.05) { this.set('jet'); play('spit'); play('boost'); } } else if (st === 'jet') { on = 1; turn = Math.min(0.85, 5 / Math.max(4, d)); /* never faster than Jon can run around it */ if (this.t > 2.1) { this.set('move'); this.cd = rnd(1.8, 3); } } else if (st === 'stun') { turn = 0; if (rnd() < 0.3) G.fx.splash(V(p.x, p.y + 1, p.z), 1, 3); if (this.t > 2.8) this.set('move'); }
+    this.yaw += clamp(angDiff(this.yaw, Math.atan2(dx, dz)), -turn * dt, turn * dt); this.pit = damp(this.pit, clamp(Math.atan2(P.pos.y + 0.2 - p.y + d * d * 0.0038, d), -0.4, 0.9), st === 'jet' ? 0.9 : 4, dt); const c = Math.cos(this.pit), D = V(Math.sin(this.yaw) * c, Math.sin(this.pit), Math.cos(this.yaw) * c); this.jet.set(dt, !!on, V(p.x + D.x * 1.15, p.y + 0.75 + D.y, p.z + D.z * 1.15), D);
+    if (st === 'wind') for (let i = 1; i < 14; i++) if (rnd() < 0.5) G.fx.glow.add(p.x + D.x * i, W.ground(p.x + D.x * i, p.z + D.z * i) + 0.1, p.z + D.z * i, 0, 0.4, 0, 0.1, 0, 0.12, 0.4, 1, 1.4, 0.8);
+    const r = this.c.root; this.lid = damp(this.lid, st === 'wind' ? 0.5 + Math.sin(this.t * 50) * 0.08 : on ? 0.3 : st === 'stun' ? -1.5 : 0, 14, dt); this.c.set('uFlash', this.flash); this.c.set('uWet', this.soak); this.c.set('uHeat', st === 'wind' ? 0.5 + 0.5 * Math.sin(this.t * 34) : 0); r.position.copy(p); r.rotation.set(0, this.yaw, st === 'stun' ? Math.sin(this.t * 20) * 0.05 : 0); this.c.bones.lid.rotation.x = -this.lid; this.c.bones.gun.rotation.x = -this.pit;
+  }
+}
+KIND.gasbag = Gasbag; KIND.bidet = Bidet;
