@@ -1,0 +1,12 @@
+{
+  "name": "jon-hose-survival",
+  "version": "0.1.0",
+  "description": "Jon Hose: Survival, a survival crafting game with a hose",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx serve .",
+    "test": "node --test test/rules.test.js",
+    "test:play": "node test/play.js"
+  }
+}

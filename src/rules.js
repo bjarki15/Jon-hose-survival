@@ -1,0 +1,104 @@
+// The rules of the game, with nothing in here that needs a browser. Every number you might want to tune is in this file.
+
+export const MATS = { wood: 'Wood', scrap: 'Scrap', rubber: 'Rubber', sludge: 'Sludge' };
+export const ITEMS = { ...MATS, melon: 'Melon' };
+
+/** Seconds. A day starts at dawn; the night is the last part of it. */
+export const CLOCK = { day: 300, night: 150, dusk: 24 };
+CLOCK.len = CLOCK.day + CLOCK.night;
+
+export const BODY = {
+  hp: 100, tank: 100, thirst: 100,
+  dry: 0.3,           // thirst lost per second
+  parched: 3,         // health lost per second at zero thirst
+  regen: 0.8, regenAt: 50, regenWait: 7, // health per second, the thirst it needs, seconds since the last hit
+  sip: 20, sipGives: 30,                 // water out of the tank, thirst back
+  melonHp: 35, melonThirst: 20,
+};
+
+/** What you can break. hp is split evenly over the units inside. back: days until it has grown back. */
+export const NODES = {
+  tree: { item: 'wood', units: 6, hp: 120, r: 0.42, h: 5, back: 2, name: 'Tree' },
+  palm: { item: 'wood', units: 4, hp: 80, r: 0.34, h: 5, back: 2, name: 'Palm' },
+  car: { item: 'scrap', units: 6, hp: 140, r: 1.35, h: 1.3, back: 3, name: 'Wreck' },
+  tyres: { item: 'rubber', units: 5, hp: 90, r: 0.62, h: 1.1, back: 2, name: 'Tyres' },
+};
+
+/** Everything you can make. place: stands on the ground. up: improves Jon, `max` times. bench: needs a workbench within reach. */
+export const RECIPES = {
+  bench: { name: 'Workbench', cost: { wood: 10, scrap: 4 }, place: 1, hp: 220, r: 0.95, h: 1.05, does: 'Unlocks the rest of the list. You wake up here if you go down.' },
+  planter: { name: 'Planter', cost: { wood: 6, rubber: 2 }, place: 1, hp: 90, r: 0.8, h: 0.9, does: 'Hose it down and it grows melons.' },
+  wall: { name: 'Barricade', cost: { wood: 5 }, place: 1, hp: 200, box: [1.5, 0.22], r: 1.5, h: 1.7, does: 'They have to break it to get past it.' },
+  lamp: { name: 'Street lamp', cost: { wood: 2, scrap: 4, sludge: 1 }, place: 1, hp: 80, r: 0.22, h: 3.4, does: 'Whoever walks in its light is slower.' },
+  barrel: { name: 'Rain barrel', cost: { wood: 6, scrap: 5, rubber: 2 }, bench: 1, place: 1, hp: 130, r: 0.62, h: 1.5, does: 'Collects dew. Your own hydrant, on a small scale.' },
+  turret: { name: 'Sprinkler turret', cost: { scrap: 8, rubber: 4, sludge: 3 }, bench: 1, place: 1, hp: 160, r: 0.6, h: 1.3, does: 'Sprays anybody who comes near. Fill it with your hose.' },
+  tank: { name: 'Bigger tank', cost: { scrap: 8, rubber: 8, sludge: 2 }, bench: 1, up: 1, max: 3, does: '+40 water on your back.' },
+  nozzle: { name: 'Brass nozzle', cost: { scrap: 10, sludge: 6 }, bench: 1, up: 1, max: 3, does: '+30% damage, on enemies and on trees.' },
+};
+
+export const WATER = {
+  hydrant: { max: 130, fill: 1.2, reach: 2.6 }, holy: { max: 300, fill: 3, reach: 4.2 }, barrel: { max: 140, fill: 0.7, reach: 2.4 },
+  flow: 70,              // per second into the tank
+  turret: { max: 120, use: 9, range: 15, dps: 34 },
+  planter: { max: 100, dry: 0.55, grow: 170, melons: 3 }, // dry: water lost per second. grow: seconds of being watered
+};
+export const REPAIR = { item: 'wood', n: 2, gives: 0.4 };
+
+/** Who comes. day: the first night they turn up. */
+export const FOES = {
+  mook: { hp: 62, speed: 5.4, dmg: 11, r: 0.46, h: 1.72, mass: 1, day: 1, w: 1, sludge: 1 },
+  toad: { hp: 46, speed: 6.6, dmg: 7, r: 0.5, h: 0.95, mass: 0.75, day: 1, w: 0.6, sludge: 1 },
+  charger: { hp: 210, speed: 4.3, dmg: 24, r: 0.62, h: 1.9, mass: 2.3, day: 2, w: 0.3, sludge: 3 },
+};
+export const NIGHT = { alive: 14, count: (day) => Math.round(4 + day * 3) };
+
+export const GOALS = [
+  { id: 'fill', text: 'Fill your tank at a hydrant' },
+  { id: 'wood', text: 'Hose or blast trees: 10 wood', need: ['wood', 10] },
+  { id: 'scrap', text: 'Blast a car wreck: 4 scrap', need: ['scrap', 4] },
+  { id: 'bench', text: 'Build a workbench' },
+  { id: 'planter', text: 'Build a planter and water it' },
+  { id: 'night', text: 'Survive the night' },
+  { id: 'turret', text: 'Build a sprinkler turret' },
+  { id: 'five', text: 'Make it to day 5' },
+];
+
+export const newInv = () => Object.fromEntries(Object.keys(ITEMS).map((k) => [k, 0]));
+export const missing = (inv, cost) => Object.entries(cost).filter(([k, n]) => (inv[k] || 0) < n).map(([k, n]) => [k, n - (inv[k] || 0)]);
+/** Why you can't make this right now, or null when you can. */
+export function blocked(id, inv, ups, nearBench) {
+  const r = RECIPES[id];
+  if (r.up && (ups[id] || 0) >= r.max) return 'Fully upgraded';
+  if (r.bench && !nearBench) return 'Needs a workbench nearby';
+  const m = missing(inv, r.cost);
+  return m.length ? 'Missing ' + m.map(([k, n]) => `${n} ${ITEMS[k].toLowerCase()}`).join(', ') : null;
+}
+export function pay(inv, cost) { if (missing(inv, cost).length) return false; for (const k in cost) inv[k] -= cost[k]; return true; }
+
+/** Units that fall out when something goes from `before` to `after` health. */
+export function yielded(kind, before, after) {
+  const d = NODES[kind], per = d.hp / d.units, left = (hp) => Math.ceil(Math.max(0, hp) / per - 1e-9);
+  return left(before) - left(after);
+}
+
+/** time: seconds since the first dawn. */
+export function clock(time) {
+  const day = Math.floor(time / CLOCK.len) + 1, t = time % CLOCK.len, night = t >= CLOCK.day, h = CLOCK.dusk;
+  // 1 in daylight, 0 at night; it fades over dusk and over the last seconds before dawn
+  const light = t < CLOCK.day - h ? 1 : t < CLOCK.day ? (CLOCK.day - t) / h : t > CLOCK.len - h ? (t - CLOCK.len + h) / h : 0;
+  return { day, t, night, light, left: (night ? CLOCK.len : CLOCK.day) - t, k: night ? (t - CLOCK.day) / CLOCK.night : t / CLOCK.day };
+}
+export const nextDawn = (time) => (Math.floor(time / CLOCK.len) + 1) * CLOCK.len;
+
+/** One step of being alive. Returns the health change. */
+export function live(b, dt, sinceHit) {
+  b.thirst = Math.max(0, b.thirst - BODY.dry * dt);
+  if (b.thirst <= 0) return -BODY.parched * dt;
+  return b.thirst > BODY.regenAt && sinceHit > BODY.regenWait ? BODY.regen * dt : 0;
+}
+
+export const SAVE_V = 1;
+/** Anything unreadable, or from another version, counts as no save. */
+export function readSave(text) {
+  try { const s = JSON.parse(text); if (!s || s.v !== SAVE_V || !Number.isFinite(s.time) || !Array.isArray(s.built) || !s.p) return null; s.inv = { ...newInv(), ...s.inv }; s.built = s.built.filter((b) => RECIPES[b.k]?.place); return s; } catch (e) { return null; }
+}

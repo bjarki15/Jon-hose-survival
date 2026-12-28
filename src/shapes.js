@@ -1,0 +1,34 @@
+// Things that have no sculpted model: trees, tyres and what Jon builds. Boxes and cylinders in the same material as the characters.
+import * as THREE from 'three'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'; import { characterMat } from './look.js'; import { spawnProp } from './assets.js';
+const CLOTH = 1, METAL = 6, RUBBER = 8, STONE = 10, LEATHER = 3;
+let seed = 7; const R = (a, b) => { seed = seed * 16807 % 2147483647; return a + seed / 2147483647 * (b - a); };
+/** One part: geometry, colour, surface kind (negative glow turns it into a light), place, turn. */
+function part(g, color, kind, p = [0, 0, 0], r = [0, 0, 0], o = {}) {
+  g = g.index ? g.toNonIndexed() : g; if (o.flat) g.computeVertexNormals();
+  g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(1, 1, 1)));
+  const n = g.attributes.position.count, c = new THREE.Color(color), C = new Float32Array(n * 3), M = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { C.set([c.r, c.g, c.b], i * 3); M.set([o.rough ?? 0.85, kind === METAL ? 0.7 : 0, o.glow || -kind], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('aMat', new THREE.BufferAttribute(M, 3)); g.deleteAttribute('uv'); return g;
+}
+const box = (x, y, z) => new THREE.BoxGeometry(x, y, z), cyl = (a, b, h, n = 12) => new THREE.CylinderGeometry(a, b, h, n);
+/** Pushes the points about a little, the same way for points in the same place, so nothing tears. */
+const rough = (g, k) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), h = (a) => { const s = Math.sin(x.toFixed(2) * 12.9 + y.toFixed(2) * 78.2 + z.toFixed(2) * 37.7 + a) * 43758.5; return (s - Math.floor(s) - 0.5) * k; }; p.setXYZ(i, x + h(1), y + h(2), z + h(3)); } return g; };
+const cache = {};
+const MAKE = {
+  tree() { const L = [part(rough(cyl(0.16, 0.34, 2.4, 9), 0.05), '#5a3a22', LEATHER, [0, 1.2, 0])]; const G = ['#1f5a35', '#27693d', '#317a45', '#3f8a4c']; for (let i = 0; i < 4; i++) L.push(part(rough(new THREE.ConeGeometry(1.75 - i * 0.36, 1.7, 11, 2), 0.2), G[i], 0, [R(-0.08, 0.08), 2.1 + i * 0.95, R(-0.08, 0.08)], [0, i * 1.3, 0], { flat: 1, rough: 0.95 })); return L; },
+  palm() { const L = []; for (let i = 0; i < 6; i++) L.push(part(cyl(0.14, 0.2, 0.86, 9), i % 2 ? '#8b6a45' : '#7a5b3a', LEATHER, [0.05 * i * i * 0.6, 0.4 + i * 0.8, 0], [0, 0, -0.06 * i])); const tx = 1.0, ty = 4.9;
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, g = new THREE.PlaneGeometry(2.5, 0.62, 6, 2), p = g.attributes.position; for (let j = 0; j < p.count; j++) { const x = p.getX(j) + 1.25, z = p.getY(j) * (1 - (x / 2.5) ** 2 * 0.9); p.setXYZ(j, x, Math.sin(x * 1.1) * 0.42 - x * x * 0.24 - Math.abs(z) * 0.4, z); } g.computeVertexNormals(); const back = g.clone(); { const ix = back.index.array; for (let j = 0; j < ix.length; j += 3) [ix[j], ix[j + 1]] = [ix[j + 1], ix[j]]; back.computeVertexNormals(); } for (const q of [g, back]) L.push(part(q, i % 2 ? '#3f9a4c' : '#57ac4e', 0, [tx, ty, 0], [0, a, 0])); }
+    for (let i = 0; i < 3; i++) L.push(part(new THREE.SphereGeometry(0.15, 9, 7), '#4a3018', LEATHER, [tx + Math.cos(i * 2.1) * 0.2, ty - 0.14, Math.sin(i * 2.1) * 0.2])); return L; },
+  tyres() { const L = []; for (let i = 0; i < 4; i++) { const p = [R(-0.09, 0.09), 0.14 + i * 0.27, R(-0.09, 0.09)]; L.push(part(new THREE.TorusGeometry(0.42, 0.145, 9, 20), i % 2 ? '#23252b' : '#2b2d34', RUBBER, p, [Math.PI / 2 + R(-0.05, 0.05), 0, 0])); } L.push(part(new THREE.TorusGeometry(0.42, 0.145, 9, 20), '#26282f', RUBBER, [0.62, 0.42, 0.2], [0.2, 0.9, 0])); return L; },
+  bench() { const L = [part(box(1.9, 0.12, 0.9), '#a06a38', LEATHER, [0, 0.92, 0]), part(box(1.7, 0.08, 0.7), '#7c4f28', LEATHER, [0, 0.32, 0])]; for (const x of [-0.82, 0.82]) for (const z of [-0.34, 0.34]) L.push(part(box(0.12, 0.88, 0.12), '#6d4524', LEATHER, [x, 0.44, z])); L.push(part(box(1.9, 0.7, 0.06), '#8a5a30', LEATHER, [0, 1.32, -0.42])); L.push(part(new THREE.TorusGeometry(0.2, 0.045, 8, 18), '#d23b2f', RUBBER, [-0.55, 1.35, -0.34])); L.push(part(box(0.26, 0.2, 0.2), '#7f8a99', METAL, [0.62, 1.08, 0.2], [0, 0, 0], { rough: 0.4 }), part(cyl(0.025, 0.025, 0.4, 8), '#c9d2dc', METAL, [0.62, 1.1, 0.36], [0, 0, 1.57], { rough: 0.3 })); L.push(part(box(0.05, 0.36, 0.05), '#c98d4a', LEATHER, [0.1, 1.34, -0.36]), part(box(0.2, 0.09, 0.09), '#59616d', METAL, [0.1, 1.52, -0.36])); L.push(part(box(0.5, 0.05, 0.3), '#f0b341', CLOTH, [-0.1, 1.0, 0.1], [0, 0.3, 0])); return L; },
+  wall() { const L = []; for (let i = 0; i < 7; i++) L.push(part(rough(box(0.38, 1.55 + (i % 3) * 0.14, 0.11), 0.03), i % 2 ? '#8f5f33' : '#a4713f', LEATHER, [-1.26 + i * 0.42, 0.78, 0], [0, 0, R(-0.04, 0.04)])); for (const y of [0.45, 1.2]) L.push(part(box(3, 0.16, 0.1), '#6d4524', LEATHER, [0, y, -0.1])); for (const x of [-1.1, 1.1]) L.push(part(box(0.13, 1.4, 0.13), '#5d3b1e', LEATHER, [x, 0.6, -0.5], [0.62, 0, 0])); L.push(part(box(0.9, 0.34, 0.03), '#f0b341', CLOTH, [0.2, 0.98, 0.08], [0, 0, 0.05])); return L; },
+  lamp() { return [part(cyl(0.16, 0.22, 0.3, 10), '#3a4250', METAL, [0, 0.15, 0]), part(cyl(0.055, 0.075, 3, 10), '#4b5566', METAL, [0, 1.6, 0], [0, 0, 0], { rough: 0.5 }), part(cyl(0.1, 0.34, 0.24, 12), '#2f3744', METAL, [0, 3.3, 0]), part(new THREE.SphereGeometry(0.17, 12, 9), '#ffd38a', 0, [0, 3.14, 0], [0, 0, 0], { glow: 1.7 })]; },
+  barrel() { const L = [part(new THREE.LatheGeometry([[0, 0.05], [0.46, 0.05], [0.57, 0.6], [0.5, 1.2], [0.44, 1.2], [0.44, 1.05], [0, 1.05]].map((q) => new THREE.Vector2(...q)), 18), '#87552b', LEATHER)]; for (const [y, r] of [[0.28, 0.525], [0.92, 0.55]]) L.push(part(new THREE.TorusGeometry(r, 0.028, 6, 24), '#5d6673', METAL, [0, y, 0], [1.571, 0, 0], { rough: 0.4 })); L.push(part(cyl(0.72, 0.2, 0.4, 14).toNonIndexed(), '#4a7fb0', CLOTH, [0, 1.45, 0]), part(cyl(0.05, 0.05, 0.22, 8), '#f0b341', METAL, [0, 0.3, 0.58], [1.571, 0, 0], { rough: 0.3 })); return L; },
+  bag() { return [part(rough(new THREE.SphereGeometry(0.34, 12, 9), 0.05), '#b03a3a', CLOTH, [0, 0.3, 0]), part(cyl(0.16, 0.07, 0.2, 10), '#8d2b2b', CLOTH, [0, 0.68, 0]), part(new THREE.TorusGeometry(0.09, 0.03, 6, 12), '#f0b341', CLOTH, [0, 0.61, 0], [1.571, 0, 0])]; },
+};
+export function shape(k) {
+  if (k === 'planter' || k === 'car') return spawnProp(k);
+  if (k === 'turret') { const g = new THREE.Group(), a = g.gun = spawnProp('deckgun'), b = a.barrel = spawnProp('deckbarrel'); b.position.set(0, 0.92, 0.15); a.add(b); g.add(a); return g; }
+  const g = cache[k] ||= mergeGeometries(MAKE[k]()), m = new THREE.Mesh(g, characterMat()); m.castShadow = m.receiveShadow = true; return m;
+}
+export const eachMat = (o, f) => o.traverse((q) => { if (q.isMesh && q.material.userData.u) f(q.material.userData.u, q); });
