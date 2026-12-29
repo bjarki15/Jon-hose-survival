@@ -18,19 +18,30 @@ export const BODY = {
   melonHp: 35, melonThirst: 20,
 };
 
-/** What you can break. hp is split evenly over the units inside. back: days until it has grown back. Wrecks are there again the next morning: almost everything takes scrap. */
+/** What you can break. hp is split evenly over the units inside. back: days until it has grown back. Wrecks are there again the next morning: almost everything takes scrap. after: his hose doesn't get through it until that boss is beaten. */
 export const NODES = {
-  tree: { item: 'wood', units: 6, xp: 1, hp: 120, r: 0.42, h: 5, back: 2, name: 'Tree' },
-  palm: { item: 'wood', units: 4, xp: 1, hp: 80, r: 0.34, h: 5, back: 2, name: 'Palm' },
-  car: { item: 'scrap', units: 6, xp: 1, hp: 140, r: 1.35, h: 1.3, back: 1, name: 'Wreck' },
-  tyres: { item: 'rubber', units: 5, xp: 1, hp: 90, r: 0.62, h: 1.1, back: 2, name: 'Tyres' },
-  rack: { item: 'copper', units: 5, xp: 2, hp: 160, r: 0.75, h: 2, back: 3, name: 'Server rack' },
-  boiler: { item: 'copper', units: 5, xp: 2, hp: 170, r: 0.6, h: 1.25, back: 3, name: 'Old boiler' },
-  rubble: { item: 'stone', units: 6, xp: 2, hp: 200, r: 0.95, h: 1.05, back: 3, name: 'Rubble' },
-  taps: { item: 'gold', units: 4, xp: 3, hp: 230, r: 0.62, h: 1.6, back: 3, name: 'Golden taps' },
+  tree: { item: 'wood', units: 6, hp: 120, r: 0.42, h: 5, back: 2, name: 'Tree' },
+  palm: { item: 'wood', units: 4, hp: 80, r: 0.34, h: 5, back: 2, name: 'Palm' },
+  car: { item: 'scrap', units: 6, hp: 140, r: 1.35, h: 1.3, back: 1, name: 'Wreck' },
+  tyres: { item: 'rubber', units: 5, hp: 90, r: 0.62, h: 1.1, back: 2, name: 'Tyres' },
+  rack: { item: 'copper', units: 5, hp: 160, r: 0.75, h: 2, back: 3, after: 'cloud', name: 'Server rack' },
+  boiler: { item: 'copper', units: 5, hp: 170, r: 0.6, h: 1.25, back: 3, after: 'cloud', name: 'Old boiler' },
+  rubble: { item: 'stone', units: 6, hp: 200, r: 0.95, h: 1.05, back: 3, after: 'slayer', name: 'Rubble' },
+  taps: { item: 'gold', units: 4, hp: 230, r: 0.62, h: 1.6, back: 3, after: 'ass', name: 'Golden taps' },
+  seam: { item: 'copper', units: 5, hp: 170, r: 0.95, h: 1.25, back: 2, after: 'cloud', name: 'Copper vein' },
+  ledge: { item: 'stone', units: 6, hp: 220, r: 1.1, h: 1.5, back: 2, after: 'slayer', name: 'Granite' },
+  lode: { item: 'gold', units: 4, hp: 250, r: 0.9, h: 1.35, back: 3, after: 'ass', name: 'Gold vein' },
 };
 
-/** Everything you can make. place: stands on the ground. up: improves Jon, `max` times. bench: needs a workbench within reach. key: opens that boss's portal; he carries it there and puts it up. wall: may stand right next to another one. after: only on the list once that boss is beaten. */
+/** What each boss leaves in Jon's hose, and what it cuts from then on. */
+export const TIPS = {
+  cloud: { name: 'a splinter of the red core', cuts: 'copper', say: 'It’s raining, and a splinter of the core is stuck in your nozzle. Your hose cuts copper now. The island is full of it.' },
+  slayer: { name: 'the chalk off his cue', cuts: 'stone', say: 'The table is yours, and so is his chalk. With that in the nozzle your hose cuts stone.' },
+  ass: { name: 'his golden plunger', cuts: 'gold', say: 'The throne is yours. So is the golden plunger. Your hose cuts gold now.' },
+};
+export const cuts = (kind, beaten) => !NODES[kind].after || beaten.has(NODES[kind].after);
+
+/** Everything you can make. place: stands on the ground. up: Jon has it on him. max: how many he can have. bench: needs a workbench within reach. key: opens that boss's portal; he carries it there and puts it up. wall: may stand right next to another one. after: only on the list once that boss is beaten. */
 export const RECIPES = {
   bench: { name: 'Workbench', cost: { wood: 10, scrap: 4 }, place: 1, hp: 220, r: 0.95, h: 1.05, does: 'Unlocks the rest of the list.' },
   planter: { name: 'Planter', cost: { wood: 6, rubber: 2 }, place: 1, hp: 90, r: 0.8, h: 0.9, does: 'Hose it down and it grows melons.' },
@@ -41,19 +52,34 @@ export const RECIPES = {
   mast: { name: 'Signal mast', cost: { scrap: 10, rubber: 4, sludge: 8 }, bench: 1, up: 1, max: 1, key: 'cloud', r: 0.4, h: 4.4, does: 'The key to the first portal. Behind it is The Cloud, who has everybody’s water.' },
   cannon: { name: 'Pressure cannon', cost: { copper: 6, scrap: 6, rubber: 4 }, bench: 1, place: 1, after: 'cloud', hp: 240, r: 0.75, h: 1.6, does: 'A sprinkler turret with twice the punch and a longer reach.' },
   sprinkler: { name: 'Sprinkler', cost: { copper: 4, rubber: 4 }, bench: 1, place: 1, after: 'cloud', hp: 100, r: 0.3, h: 1.4, does: 'Waters planters, tops up turrets, puts out fires. Draws from any rain barrel nearby.' },
-  filter: { name: 'Sea filter', cost: { copper: 8, rubber: 4, sludge: 4 }, bench: 1, up: 1, max: 1, after: 'cloud', does: 'Stand in the sea to fill your tank.' },
   table: { name: 'Pool table', cost: { copper: 10, wood: 12, rubber: 4 }, bench: 1, up: 1, max: 1, key: 'slayer', after: 'cloud', box: [1.45, 0.8], r: 1.6, h: 0.95, does: 'The key to the second portal. The Slayer can’t walk past one.' },
   stonewall: { name: 'Stone wall', cost: { stone: 6 }, place: 1, wall: 1, fireproof: 1, after: 'slayer', hp: 760, box: [1.5, 0.3], r: 1.5, h: 1.9, does: 'Nearly four barricades’ worth of wall, and it doesn’t burn.' },
   well: { name: 'Well', cost: { stone: 12, copper: 6, rubber: 4 }, bench: 1, place: 1, after: 'slayer', hp: 320, r: 0.95, h: 1.1, does: 'A hydrant of your own. Fills itself, and sprinklers can draw from it.' },
-  pads: { name: 'Rubble pads', cost: { stone: 6, rubber: 8, sludge: 6 }, bench: 1, up: 1, max: 3, after: 'slayer', does: '-15% damage taken.' },
   throne: { name: 'Marble throne', cost: { stone: 14, copper: 8, sludge: 8 }, bench: 1, up: 1, max: 1, key: 'ass', after: 'slayer', r: 0.95, h: 1.6, does: 'The key to the third portal. Ass Man thinks he has the only throne there is.' },
   fountain: { name: 'Fountain', cost: { gold: 6, stone: 12, copper: 6 }, bench: 1, place: 1, after: 'ass', hp: 520, r: 1.35, h: 1, does: 'Fills fast, sprinklers can draw from it, and your wounds close while you stand by it.' },
   geyser: { name: 'Geyser', cost: { gold: 4, copper: 4, rubber: 4 }, bench: 1, place: 1, fireproof: 1, after: 'ass', hp: 260, r: 0.85, h: 0.14, does: 'Whoever walks over it goes up in the air. Fill it with your hose. Jump on it yourself and so do you.' },
-  valve: { name: 'Golden valve', cost: { gold: 4, copper: 6, rubber: 4 }, bench: 1, up: 1, max: 2, after: 'ass', does: 'A blast takes 25% less water.' },
-  dew: { name: 'Dew collector', cost: { wood: 6, rubber: 4, sludge: 4 }, bench: 1, up: 1, max: 3, does: 'Your tank fills itself: +1.5 water a second, wherever you are.' },
-  tank: { name: 'Bigger tank', cost: { scrap: 8, rubber: 8, sludge: 2 }, bench: 1, up: 1, max: 3, does: '+40 water on your back.' },
-  nozzle: { name: 'Brass nozzle', cost: { scrap: 10, sludge: 6 }, bench: 1, up: 1, max: 3, does: '+30% damage, on enemies and on trees.' },
 };
+/** What makes Jon himself stronger, one rank at a time, at the workbench. Each rank has its own price, and most of the later ones wait for a boss, because they take what only he lets you mine. by: what each rank adds. */
+export const UPGRADES = {
+  nozzle: { name: 'Nozzle', by: 0.3, does: '+30% damage, on enemies and on everything you break.', ranks: [{ cost: { scrap: 10, sludge: 6 } }, { after: 'cloud', cost: { copper: 8, scrap: 8 } }, { after: 'slayer', cost: { stone: 10, copper: 8 } }, { after: 'ass', cost: { gold: 6, copper: 8, sludge: 10 } }] },
+  tank: { name: 'Bigger tank', by: 40, does: '+40 water on your back.', ranks: [{ cost: { scrap: 8, rubber: 8, sludge: 2 } }, { after: 'cloud', cost: { copper: 6, rubber: 8 } }, { after: 'slayer', cost: { stone: 8, copper: 6, rubber: 6 } }, { after: 'ass', cost: { gold: 5, rubber: 10 } }] },
+  vest: { name: 'Life vest', by: 25, does: '+25 health.', ranks: [{ cost: { rubber: 6, sludge: 8 } }, { after: 'cloud', cost: { copper: 6, rubber: 8 } }, { after: 'slayer', cost: { stone: 8, rubber: 8, sludge: 8 } }, { after: 'ass', cost: { gold: 5, stone: 8, rubber: 8 } }] },
+  boots: { name: 'Rubber boots', by: 0.07, does: 'You run 7% faster.', ranks: [{ cost: { rubber: 8, scrap: 4 } }, { after: 'cloud', cost: { copper: 5, rubber: 8 } }, { after: 'ass', cost: { gold: 4, rubber: 10 } }] },
+  grip: { name: 'Pistol grip', by: 0.14, does: 'Spraying takes 14% less water.', ranks: [{ cost: { scrap: 8, rubber: 4 } }, { after: 'cloud', cost: { copper: 6, sludge: 6 } }, { after: 'slayer', cost: { stone: 8, copper: 4 } }] },
+  dew: { name: 'Dew collector', by: 1.5, does: 'Your tank fills itself: +1.5 water a second, wherever you are.', ranks: [{ cost: { wood: 6, rubber: 4, sludge: 4 } }, { cost: { wood: 10, rubber: 6, sludge: 6 } }, { cost: { wood: 14, rubber: 8, sludge: 10 } }] },
+  flask: { name: 'Hip flask', by: 0.2, does: 'You get thirsty 20% slower. It’s water.', ranks: [{ cost: { scrap: 4, sludge: 6 } }, { after: 'cloud', cost: { copper: 6 } }, { after: 'ass', cost: { gold: 4 } }] },
+  kit: { name: 'First aid tin', by: 0.6, does: 'Your wounds close 60% faster, as long as you’re not thirsty.', ranks: [{ cost: { scrap: 6, sludge: 8 } }, { after: 'cloud', cost: { copper: 5, sludge: 8 } }, { after: 'slayer', cost: { stone: 8, sludge: 10 } }] },
+  belt: { name: 'Tool belt', by: 0.25, does: 'The house, and everything you build, holds 25% longer.', ranks: [{ cost: { wood: 14, scrap: 6 } }, { after: 'cloud', cost: { copper: 8, wood: 12 } }, { after: 'slayer', cost: { stone: 12, wood: 12 } }] },
+  magnet: { name: 'Magnet', by: 0.15, reach: 1.6, does: 'Things come to you from further off, and 15% of the time there’s one more.', ranks: [{ after: 'cloud', cost: { copper: 6, scrap: 8 } }, { after: 'slayer', cost: { copper: 6, stone: 8 } }, { after: 'ass', cost: { gold: 4, copper: 6 } }] },
+  filter: { name: 'Sea filter', by: 1, does: 'Stand in the sea to fill your tank.', ranks: [{ after: 'cloud', cost: { copper: 8, rubber: 4, sludge: 4 } }] },
+  spark: { name: 'Live wire', by: 24, jumps: 3, does: 'A blast jumps on to three more of them, like lightning. +24 damage.', ranks: [{ after: 'cloud', cost: { copper: 10, scrap: 6, sludge: 6 } }, { after: 'slayer', cost: { copper: 12, stone: 6 } }, { after: 'ass', cost: { gold: 5, copper: 10 } }] },
+  pads: { name: 'Rubble pads', by: 0.15, does: '-15% damage taken.', ranks: [{ after: 'slayer', cost: { stone: 6, rubber: 8, sludge: 6 } }, { after: 'slayer', cost: { stone: 12, rubber: 8, sludge: 8 } }, { after: 'ass', cost: { gold: 4, stone: 12 } }] },
+  boil: { name: 'Boiling water', by: 7, does: 'Whoever you’ve soaked goes on losing health: +7 a second.', ranks: [{ after: 'slayer', cost: { stone: 8, copper: 10 } }, { after: 'slayer', cost: { stone: 14, copper: 10 } }, { after: 'ass', cost: { gold: 5, stone: 10 } }] },
+  valve: { name: 'Golden valve', by: 0.25, does: 'A blast takes 25% less water.', ranks: [{ after: 'ass', cost: { gold: 4, copper: 6, rubber: 4 } }, { after: 'ass', cost: { gold: 8, copper: 8 } }] },
+  stomp: { name: 'Golden landing', by: 40, does: 'Come down from high up and everybody round you goes up instead. +40 damage.', ranks: [{ after: 'ass', cost: { gold: 6, stone: 8, rubber: 6 } }, { after: 'ass', cost: { gold: 10, stone: 10 } }] },
+};
+/** The next rank of an upgrade: its price and whom it waits for. Null when he has them all. */
+export const nextRank = (id, ups) => UPGRADES[id].ranks[ups[id] || 0] || null;
 
 export const WATER = {
   /* holy is the big one in the middle: Jon can't empty it, only they can. sip: what each of them drinks per second. rest: seconds it stays dry once they have */
@@ -61,7 +87,6 @@ export const WATER = {
   well: { max: 260, fill: 4, reach: 2.6 },
   fountain: { max: 300, fill: 8, reach: 3.6, heals: 3 },   // heals: health per second
   geyser: { max: 120, use: 20 },     // use: water per launch
-  dew: 1.5,              // per second and rank, into the tank by itself
   flow: 70,              // per second into the tank
   turret: { max: 120, use: 9, range: 15, dps: 34 },
   cannon: { max: 200, use: 13, range: 21, dps: 72 },
@@ -73,22 +98,23 @@ export const WATER = {
 /** What lies on the ground. reach: how close Jon has to come. max: piles, before the oldest one is gone. */
 export const LOOT = { reach: 4.2, max: 90 };
 /** What Jon starts with, of everything that is made once and kept. */
-export const UPS = { dew: 0, tank: 0, nozzle: 0, filter: 0, pads: 0, valve: 0, mast: 0, table: 0, throne: 0 };
-export const PAD = 0.15, VALVE = 0.25;
+export const UPS = { ...Object.fromEntries(Object.keys(UPGRADES).map((k) => [k, 0])), mast: 0, table: 0, throne: 0 };
 export const REPAIR = { item: 'wood', n: 2, gives: 0.4 };
 
-/** Who comes. day: the first night they turn up. scrap: how much falls off them; 0.3 is three times out of ten. */
+/** Who comes. day: how dangerous it has to be before they turn up, see `danger`. scrap: how much falls off them; 0.3 is three times out of ten. */
 export const FOES = {
-  mook: { hp: 62, xp: 10, speed: 5.4, dmg: 11, r: 0.46, h: 1.72, mass: 1, day: 1, w: 1, sludge: 1, scrap: 0.3 },
-  toad: { hp: 46, xp: 8, speed: 6.6, dmg: 7, r: 0.5, h: 0.95, mass: 0.75, day: 1, w: 0.6, sludge: 1 },
-  charger: { hp: 210, xp: 30, speed: 4.3, dmg: 24, r: 0.62, h: 1.9, mass: 2.3, day: 2, w: 0.3, sludge: 3, scrap: 2 },
-  pyro: { hp: 100, xp: 18, speed: 4.4, dmg: 13, r: 0.46, h: 1.72, mass: 1, day: 3, w: 0.4, sludge: 2, after: 'cloud', throws: 'fire' },
-  rubbler: { hp: 230, xp: 32, speed: 3.5, dmg: 18, r: 0.6, h: 1.95, mass: 2.4, day: 4, w: 0.35, sludge: 3, after: 'slayer', throws: 'rock' },
-  gasbag: { hp: 95, xp: 18, speed: 3.4, dmg: 7, r: 0.55, h: 1.3, mass: 0.8, day: 5, w: 0.35, sludge: 2, after: 'ass' },
-  bidet: { hp: 190, xp: 25, speed: 0, dmg: 6, r: 0.62, h: 1.35, mass: 9, day: 1e9, w: 0, sludge: 3 }, // never in a raid: it can't walk
+  mook: { hp: 62, speed: 5.4, dmg: 11, r: 0.46, h: 1.72, mass: 1, day: 1, w: 1, sludge: 1, scrap: 0.3 },
+  toad: { hp: 46, speed: 6.6, dmg: 7, r: 0.5, h: 0.95, mass: 0.75, day: 1, w: 0.6, sludge: 1 },
+  charger: { hp: 210, speed: 4.3, dmg: 24, r: 0.62, h: 1.9, mass: 2.3, day: 2, w: 0.3, sludge: 3, scrap: 2 },
+  pyro: { hp: 100, speed: 4.4, dmg: 13, r: 0.46, h: 1.72, mass: 1, day: 3, w: 0.4, sludge: 2, after: 'cloud', throws: 'fire' },
+  rubbler: { hp: 230, speed: 3.5, dmg: 18, r: 0.6, h: 1.95, mass: 2.4, day: 4, w: 0.35, sludge: 3, after: 'slayer', throws: 'rock' },
+  gasbag: { hp: 95, speed: 3.4, dmg: 7, r: 0.55, h: 1.3, mass: 0.8, day: 5, w: 0.35, sludge: 2, after: 'ass' },
+  bidet: { hp: 190, speed: 0, dmg: 6, r: 0.62, h: 1.35, mass: 9, day: 1e9, w: 0, sludge: 3 }, // never in a raid: it can't walk
 };
-/** What they come for. drink: how many of those who can go for the water in the middle; the rest go for what's built. scouts: the same, for the stragglers of the day, from day 2. see: how close Jon has to be before any other raider bothers with him. rush: how much faster they go when they know what they want. last: seconds before dawn that the last wave comes; the way from the beach to the house takes them twenty-five of those. */
-export const NIGHT = { alive: 24, count: (day, mates = 0) => Math.round(1 + 10 * day ** 0.8 + mates * (3 + day * 0.5)), /* word gets around: more of them come when there is somebody to come for */ /* they come in waves, all at once */ waves: (day) => Math.min(5, 2 + Math.floor(day / 2)), /* from which day they come from two sides at a time */ sides: 3, /* and each night they can take a little more */ tough: (day) => 1 + Math.min(1.5, (day - 1) * 0.12), /* and the big ones become more common, for every night since the first of them */ big: 0.35, /* how many of them are after Jon himself */ hunt: (day) => (day < 2 ? 0 : Math.min(0.4, 0.1 + day * 0.05)), drink: 0.5, scouts: 0.35, see: 4.5, rush: 1.2, last: 66 };
+/** How bad tonight is. The bosses he has beaten decide that, not the calendar: each of them counts for two. The nights since the last one add a little, most of it before the first boss, and then nothing more, so whoever takes his time is not punished for it. */
+export const danger = (beaten, nights) => 1 + 2 * beaten + (beaten ? [0, 0.5, 1, 1] : [0, 1, 1.5, 2])[Math.max(0, Math.min(3, nights - 1))];
+/** What they come for; `l` is `danger`. drink: how many of those who can go for the water in the middle; the rest go for what's built. scouts: the same, for the stragglers of the day, from day 2. see: how close Jon has to be before any other raider bothers with him. rush: how much faster they go when they know what they want. last: seconds before dawn that the last wave comes; the way from the beach to the house takes them twenty-five of those. */
+export const NIGHT = { alive: 20, count: (l, mates = 0) => Math.round(1 + 10 * l ** 0.7 + mates * (3 + l * 0.5)), /* word gets around: more of them come when there is somebody to come for */ /* they come in waves, all at once */ waves: (l) => Math.min(5, 2 + Math.floor(l / 2)), /* from when on they come from two sides at a time */ sides: 3, /* and they can take a little more */ tough: (l) => 1 + Math.min(1.5, (l - 1) * 0.12), /* and the big ones become more common */ big: 0.35, /* how many of them are after Jon himself */ hunt: (l) => (l < 2 ? 0 : Math.min(0.4, 0.1 + l * 0.05)), drink: 0.5, scouts: 0.35, see: 4.5, rush: 1.2, last: 66 };
 
 /** Jon's house. hp, and more for every repair. patch: what mending the damage takes and gives. stone: how much less it feels once the walls are stone. eaves: health per second and reach, once the pipes point the right way. bath: health per second at the tub. wake: health you wake up with, before and after the roof. left: how much of it still stands after they have wrecked it. */
 export const HOUSE = { hp: 900, more: 150, patch: { cost: { wood: 3 }, gives: 0.25 }, stone: 0.7, eaves: { dps: 7, reach: 2.8 }, bath: 4, wake: [60, 90], left: 0.4, near: 4 };
@@ -129,53 +155,66 @@ export const SLAYER = { hp: 4000, hot: 0.35, open: 1.6, head: 1.5, put: 230, mor
 export const ASS = { hp: 3600, shut: 0.5, open: 1.6, head: 1.5, bowl: 230, leak: 0.03, over: 5, wall: 4, winded: 2.6, stomp: 18, flush: 22, jet: 7, toss: 15, hip: 18, bolt: 12, clap: 21, drop: 20, wave: 13, built: 130, home: 24 };
 export const FIRE = { r: 1.6, life: 9, jon: 9, built: 7 }; // damage per second
 
-/** Experience. Level l to l + 1 takes first + more * (l - 1). What enemies and materials are worth stands with them: `xp` in FOES (each) and NODES (per unit). heal: health back at each level. */
-export const LEVEL = { max: 20, first: 60, more: 40, heal: 25, goal: 20, dawn: 30, dawnDay: 10, place: 4, up: 15, pick: 5, boss: { cloud: 250, slayer: 400, ass: 600 } };
-/** One point per level, 19 in all, and 24 places to put them. by: what each rank adds. */
-export const SKILLS = {
-  tough: { name: 'Thick skin', max: 3, by: 15, does: '+15 health.' },
-  strong: { name: 'Pressure', max: 3, by: 0.1, does: '+10% damage, on enemies and on trees.' },
-  thrift: { name: 'Steady hand', max: 3, by: 0.12, does: 'Spraying takes 12% less water.' },
-  quick: { name: 'Light boots', max: 3, by: 0.06, does: 'You run 6% faster.' },
-  camel: { name: 'Camel', max: 3, by: 0.2, does: 'You get thirsty 20% slower.' },
-  mend: { name: 'Quick healer', max: 3, by: 0.5, does: 'Your wounds close 50% faster, as long as you’re not thirsty.' },
-  luck: { name: 'Good eye', max: 3, by: 0.12, does: '12% chance of one more of whatever you break loose.' },
-  handy: { name: 'Handy', max: 3, by: 0.25, does: 'What you build holds 25% longer.' },
+/** What Beggó has on the truck. cost and gives: materials. a: how many a day; one: he only has the one. after: not before that boss is beaten. Everything has to cost something real, or everybody buys everything. Change this table as you like: only the ones without `gives` do something of their own, in `src/beggo.js`. */
+export const STOCK = {
+  crate: { name: 'Mystery crate', cost: { scrap: 10 }, a: 3, does: 'He doesn’t know what’s in it either. It’s heavy.' },
+  sludge: { name: 'He buys sludge', cost: { sludge: 6 }, gives: { scrap: 4 }, a: 4, does: 'He won’t say what for.' },
+  melon: { name: 'Used melons', cost: { scrap: 5 }, gives: { melon: 2 }, a: 3, does: 'Two of them. Nobody has eaten them yet. That was the wrong word.' },
+  rumour: { name: 'A rumour', cost: { scrap: 6 }, a: 2, does: 'Some around here would help you, if you did the right thing by them. He has heard what.' },
+  insure: { name: 'Bag insurance', cost: { rubber: 6, scrap: 4 }, hold: 1, does: 'The next time you go down, your bag comes home with you.' },
+  ride: { name: 'A ride home', cost: { scrap: 2 }, does: 'He drives. Don’t look at the road. He doesn’t.' },
+  shift: { name: 'Night shift', cost: { scrap: 14, rubber: 6 }, hold: 1, does: 'Tonight he parks at your place and throws hydrants at them.' },
+  copper: { name: 'Copper, fell off something', cost: { scrap: 9 }, gives: { copper: 2 }, a: 3, after: 'cloud', does: 'You could mine it yourself. You could also not.' },
+  brolly: { name: 'An umbrella', cost: { scrap: 14, rubber: 10 }, one: 1, does: 'Hovering takes half the water. LIKE NEW. ASK NOTHING.' },
+  duck: { name: 'A rubber duck', cost: { copper: 6, rubber: 12 }, one: 1, after: 'cloud', does: 'It sits on the big hydrant and stares. They drink 40% slower.' },
+  stone: { name: 'Somebody’s wall', cost: { copper: 5, scrap: 5 }, gives: { stone: 4 }, a: 3, after: 'slayer', does: 'They weren’t using it at the time.' },
+  sign: { name: '“BEWARE OF JON”', cost: { stone: 10, wood: 10, scrap: 10 }, one: 1, after: 'slayer', does: 'One in seven who can read turns round.' },
+  gold: { name: 'Gold teeth', cost: { copper: 8, stone: 8 }, gives: { gold: 2 }, a: 2, after: 'ass', does: 'Two. He’s smiling with his mouth closed today.' },
 };
-export const newSkills = () => Object.fromEntries(Object.keys(SKILLS).map((k) => [k, 0]));
-/** All the experience it takes to be level l. */
-export const xpFor = (l) => LEVEL.first * (l - 1) + LEVEL.more * (l - 1) * (l - 2) / 2;
-export const levelOf = (xp) => { let l = 1; while (l < LEVEL.max && xp >= xpFor(l + 1)) l++; return l; };
-export const pointsLeft = (xp, skills) => levelOf(xp) - 1 - Object.values(skills).reduce((a, n) => a + n, 0);
-/** What a save from before there were levels has earned already. */
-export const credit = (s) => { let n = (s.kills || 0) * FOES.mook.xp + (s.goals?.length || 0) * LEVEL.goal; for (const b of s.beaten || []) n += LEVEL.boss[b] || 0; for (let d = 1; d < clock(s.time).day; d++) n += LEVEL.dawn + LEVEL.dawnDay * d; return n; };
+export const SHOP = { brolly: 0.5, duck: 0.6, sign: 0.86, throw: { cd: 5, dmg: 110, r: 3.4, range: 30 } };
+/** What is in a crate, and how likely. Better things turn up once he has better suppliers. */
+export const CRATE = [{ w: 3, gives: { wood: 14 } }, { w: 3, gives: { rubber: 9 } }, { w: 3, gives: { sludge: 9, melon: 1 } }, { w: 2, gives: { scrap: 18 } }, { w: 1, gives: { scrap: 1 } }, { w: 4, after: 'cloud', gives: { copper: 6 } }, { w: 4, after: 'slayer', gives: { stone: 8 } }, { w: 3, after: 'ass', gives: { gold: 4 } }];
+export const crate = (beaten, x) => { const L = CRATE.filter((c) => !c.after || beaten.has(c.after)); x *= L.reduce((a, c) => a + c.w, 0); for (const c of L) if ((x -= c.w) <= 0) return c.gives; return L[0].gives; };
+/** Why he won't sell it, or null when he will. sold: how many of each today. own: what Jon has already. */
+export function refused(id, { sold = {}, own = {} }, inv, beaten) {
+  const d = STOCK[id]; if (d.after && !beaten.has(d.after)) return `Not before you’ve beaten ${BOSS[d.after]}`; if (own[id]) return d.one ? 'He only had the one' : 'You have that already'; if (d.a && (sold[id] || 0) >= d.a) return 'Sold out. Try tomorrow';
+  const m = missing(inv, d.cost); return m.length ? 'Missing ' + m.map(([k, n]) => `${n} ${ITEMS[k].toLowerCase()}`).join(', ') : null;
+}
+/** The ones nobody tells you about. Each of them comes for something you did. hint: what Beggó has heard. */
+export const PALS = {
+  mario: { name: 'Mario', hint: 'There’s a dog by the pond, northwest of your place. He’d follow anybody who shares a melon with him.', melons: 2, fetch: 38, range: 26, dmg: 16, cd: 5 },
+  catienne: { name: 'Catienne', hint: 'There’s a cat who only respects those who get through a whole night without a scratch.', kills: 5, dmg: 46, range: 28, cd: 1.5 },
+  father: { name: 'Father Jon', hint: 'A man of the cloth keeps count of who goes down. After the third time he takes an interest.', downs: 3, wakes: 0.6, heals: 2.2, reach: 6 },
+  gary: { name: 'Gary', hint: 'Leave ripe melons in a planter all night and don’t touch them. Something comes for them.', range: 24, cd: 13, big: 140 },
+};
 
-/** What to do next. home: at the front door. gate: at this portal, or on the other side of it; in: his own challenge, in the middle. */
+/** What to do next. home: at the front door. gate: at this portal, or on the other side of it; in: his own challenge, in the middle. mine: the nearest place to get that. shop: at the truck. */
 export const GOALS = [
   { id: 'fill', text: 'Fill your tank at a hydrant' },
   { id: 'wood', text: 'Hose or blast trees: 10 wood', need: ['wood', 10] },
   { id: 'scrap', text: 'Blast a car wreck: 4 scrap', need: ['scrap', 4] },
   { id: 'bench', text: 'Build a workbench' },
-  { id: 'skill', text: 'Level up, then spend your skill point' },
   { id: 'roof', text: 'The roof leaks. Go home and patch it', home: 1 },
   { id: 'planter', text: 'Build a planter and water it' },
+  { id: 'upgrade', text: 'Make an upgrade at the workbench' },
   { id: 'night', text: 'Keep them off the house until dawn' },
+  { id: 'beggo', text: 'There’s a truck parked by the road. See what he’s selling', shop: 1 },
   { id: 'turret', text: 'Build a sprinkler turret' },
   { id: 'frame', text: 'Put up the garage: posts and beams', home: 1 },
   { id: 'mast', text: 'Make a signal mast at the workbench' },
   { id: 'open_cloud', text: 'Take the mast to the first portal', gate: 'cloud' },
   { id: 'cloud', text: 'Go through the portal and beat The Cloud', gate: 'cloud', in: 1 },
-  { id: 'copper', text: 'Break server racks, behind the first portal: 4 copper', need: ['copper', 4], gate: 'cloud' },
+  { id: 'copper', text: 'Your hose cuts copper now. Mine a vein: 4 copper', need: ['copper', 4], mine: 'copper' },
   { id: 'pipes', text: 'Go home and stop the leak', home: 1 },
   { id: 'table', text: 'Make a pool table at the workbench' },
   { id: 'open_slayer', text: 'Take the table to the second portal', gate: 'slayer' },
   { id: 'slayer', text: 'Rack them up on the other side and beat The Slayer', gate: 'slayer', in: 1 },
-  { id: 'stone', text: 'Break rubble, behind the second portal: 4 stone', need: ['stone', 4], gate: 'slayer' },
+  { id: 'stone', text: 'Your hose cuts stone now. Mine some granite: 4 stone', need: ['stone', 4], mine: 'stone' },
   { id: 'block', text: 'Give the garage walls. Somebody lives there now', home: 1 },
   { id: 'throne', text: 'Make a marble throne at the workbench' },
   { id: 'open_ass', text: 'Take the throne to the third portal', gate: 'ass' },
   { id: 'ass', text: 'Pull the chain on the other side and beat Ass Man', gate: 'ass', in: 1 },
-  { id: 'gold', text: 'Break golden taps, behind the third portal: 4 gold', need: ['gold', 4], gate: 'ass' },
+  { id: 'gold', text: 'Your hose cuts gold now. Find a vein: 4 gold', need: ['gold', 4], mine: 'gold' },
   { id: 'home', text: 'Finish the house and the garage', home: 1 },
 ];
 
@@ -183,12 +222,14 @@ export const newInv = () => Object.fromEntries(Object.keys(ITEMS).map((k) => [k,
 export const missing = (inv, cost) => Object.entries(cost).filter(([k, n]) => (inv[k] || 0) < n).map(([k, n]) => [k, n - (inv[k] || 0)]);
 /** What's on the list, given who has been beaten. */
 export const known = (beaten) => Object.keys(RECIPES).filter((k) => !RECIPES[k].after || beaten.has(RECIPES[k].after));
+/** What it takes to make one, or one more. */ export const costOf = (id, ups) => RECIPES[id]?.cost || nextRank(id, ups)?.cost || {};
 /** Why you can't make this right now, or null when you can. */
-export function blocked(id, inv, ups, nearBench) {
-  const r = RECIPES[id];
-  if (r.up && (ups[id] || 0) >= r.max) return r.key ? 'You have it' : 'Fully upgraded';
-  if (r.bench && !nearBench) return 'Needs a workbench nearby';
-  const m = missing(inv, r.cost);
+export function blocked(id, inv, ups, nearBench, beaten = new Set()) {
+  const r = RECIPES[id], n = r ? null : nextRank(id, ups);
+  if (r?.up && (ups[id] || 0) >= r.max) return 'You have it'; if (!r && !n) return 'All there is';
+  if (n?.after && !beaten.has(n.after)) return `First you have to beat ${BOSS[n.after]}`;
+  if ((!r || r.bench) && !nearBench) return 'Needs a workbench nearby';
+  const m = missing(inv, costOf(id, ups));
   return m.length ? 'Missing ' + m.map(([k, n]) => `${n} ${ITEMS[k].toLowerCase()}`).join(', ') : null;
 }
 export function pay(inv, cost) { if (missing(inv, cost).length) return false; for (const k in cost) inv[k] -= cost[k]; return true; }
@@ -210,14 +251,14 @@ export const nextDawn = (time) => (Math.floor(time / CLOCK.len) + 1) * CLOCK.len
 
 /** One step of being alive. Returns the health change. */
 export function live(b, dt, sinceHit) {
-  b.thirst = Math.max(0, b.thirst - BODY.dry * (1 - SKILLS.camel.by * (b.skills?.camel || 0)) * dt);
+  b.thirst = Math.max(0, b.thirst - BODY.dry * (1 - UPGRADES.flask.by * (b.ups?.flask || 0)) * dt);
   if (b.thirst <= 0) return -BODY.parched * dt;
-  return b.thirst > BODY.regenAt && sinceHit > BODY.regenWait ? BODY.regen * (1 + SKILLS.mend.by * (b.skills?.mend || 0)) * dt : 0;
+  return b.thirst > BODY.regenAt && sinceHit > BODY.regenWait ? BODY.regen * (1 + UPGRADES.kit.by * (b.ups?.kit || 0)) * dt : 0;
 }
 
 export const SAVE_V = 1;
 /** Which island. The first one was a fifth of the size, and what a save says about places on it means nothing here. */ export const MAP = 2;
-/** From the old island to this one. He keeps the days, the levels, the house and whoever he has beaten, gets back what everything he had built cost, whatever was in it and whatever lay on the ground, and starts at his own front door. A mast, a table or a throne he keeps as the key it is now. */
+/** From the old island to this one. He keeps the days, the house and whoever he has beaten, gets back what everything he had built cost, whatever was in it and whatever lay on the ground, and starts at his own front door. A mast, a table or a throne he keeps as the key it is now. */
 export function move(s) {
   const give = (c) => { for (const k in c || {}) if (k in s.inv && c[k] > 0) s.inv[k] += c[k]; }; s.p.ups = { ...UPS, ...s.p.ups };
   for (const b of s.built) { const r = RECIPES[b?.k]; if (!r) continue; if (r.key && !s.p.ups[b.k]) s.p.ups[b.k] = 1; else give(r.cost); if (b.k === 'planter' && b.grow >= 1) give({ melon: WATER.planter.melons }); }
@@ -225,7 +266,10 @@ export function move(s) {
   for (const k in RECIPES) if (s.beaten.includes(RECIPES[k].key)) { s.p.ups[k] = 1; s.goals = [...(s.goals || []), k, 'open_' + RECIPES[k].key]; } else if (RECIPES[k].key && !s.p.ups[k]) s.goals = (s.goals || []).filter((g) => g !== k); s.goals = [...new Set(s.goals)];
   s.opened = [...s.beaten]; s.built = []; s.bags = []; s.loot = []; s.nodes = []; delete s.springs; for (const k of ['x', 'z', 'yaw']) delete s.p[k]; s.map = MAP; s.moved = 1; return s;
 }
+/** From the time of levels: every rank of a skill is a rank of the upgrade that does the same now. Three of Pressure were worth one nozzle. */
+const WAS = { tough: 'vest', quick: 'boots', thrift: 'grip', camel: 'flask', mend: 'kit', luck: 'magnet', handy: 'belt' };
+const unlearn = (s) => { const u = s.p.ups, n = (k) => Math.max(0, Math.floor(s.skills[k]) || 0); for (const k in WAS) u[WAS[k]] += n(k); u.nozzle += Math.floor(n('strong') / 3); delete s.skills; delete s.xp; };
 /** Anything unreadable, or from another version, counts as no save. */
 export function readSave(text) {
-  try { const s = JSON.parse(text); if (!s || s.v !== SAVE_V || !Number.isFinite(s.time) || !Array.isArray(s.built) || !s.p) return null; s.inv = { ...newInv(), ...s.inv }; s.beaten = Array.isArray(s.beaten) ? s.beaten : []; if (!Number.isFinite(s.xp)) s.xp = credit(s); if (s.map !== MAP) move(s); s.opened = (Array.isArray(s.opened) ? s.opened : []).filter((n) => BOSS[n]); s.built = s.built.filter((b) => RECIPES[b?.k]?.place); const k = newSkills(); for (const n in k) k[n] = Math.max(0, Math.min(SKILLS[n].max, Math.floor(s.skills?.[n]) || 0)); s.skills = pointsLeft(s.xp, k) < 0 ? newSkills() : k; const h = s.house || {}, ids = (L) => [...new Set(Array.isArray(L) ? L : [])].filter((n) => REPAIRS[n]); s.house = { hp: Number.isFinite(h.hp) ? h.hp : null, done: ids(h.done), half: ids(h.half), safe: h.safe || 0 }; return s; } catch (e) { return null; }
+  try { const s = JSON.parse(text); if (!s || s.v !== SAVE_V || !Number.isFinite(s.time) || !Array.isArray(s.built) || !s.p) return null; s.inv = { ...newInv(), ...s.inv }; s.beaten = Array.isArray(s.beaten) ? s.beaten : []; if (s.map !== MAP) move(s); s.opened = (Array.isArray(s.opened) ? s.opened : []).filter((n) => BOSS[n]); s.built = s.built.filter((b) => RECIPES[b?.k]?.place); s.p.ups = { ...UPS, ...s.p.ups }; if (s.skills) unlearn(s); for (const k in s.p.ups) if (!(k in UPS)) delete s.p.ups[k]; else s.p.ups[k] = Math.max(0, Math.min(UPGRADES[k]?.ranks.length || 1, Math.floor(s.p.ups[k]) || 0)); s.goals = Array.isArray(s.goals) ? s.goals : []; if (Object.keys(UPGRADES).some((k) => s.p.ups[k])) s.goals.push('upgrade'); if (!Number.isFinite(s.since)) s.since = clock(s.time).day; s.pals = (Array.isArray(s.pals) ? s.pals : []).filter((n) => PALS[n]); const h = s.house || {}, ids = (L) => [...new Set(Array.isArray(L) ? L : [])].filter((n) => REPAIRS[n]); s.house = { hp: Number.isFinite(h.hp) ? h.hp : null, done: ids(h.done), half: ids(h.half), safe: h.safe || 0 }; return s; } catch (e) { return null; }
 }

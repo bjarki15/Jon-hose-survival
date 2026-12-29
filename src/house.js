@@ -40,7 +40,7 @@ export class House {
     /** What E talks to. */ this.door = { k: 'house', d: this.d, x: HOME.x - 1.7, z: HOME.z + 4.4, col: { r: 0.9 }, offer: () => this.offer(), status: () => this.status() }; this.refresh();
   }
   has(id) { return this.done.includes(id); }
-  get maxHp() { return (HOUSE.hp + HOUSE.more * this.done.length) * (1 + (G.player?.sk('handy') || 0)); }
+  get maxHp() { return (HOUSE.hp + HOUSE.more * this.done.length) * (1 + (G.player?.by('belt') || 0)); }
   /** Is there anything here for them tonight? Not while a boss is up, and not once they've had their fun. */
   get open() { return !G.boss && G.time >= this.safe; }
   save() { return { hp: Math.round(this.hp), done: this.done, half: this.half, safe: Math.round(this.safe) }; }
@@ -71,7 +71,7 @@ export class House {
   why(id) { return G.boss ? 'Not now' : repairBlocked(id, this, G.inv, G.beaten, this.atHome()); }
   cost(id) { return repairCost(id, this.half); }
   /** Does one of the repairs. */
-  fix(id) { if (this.why(id)) { play('dry'); return false; } pay(G.inv, this.cost(id)); const k = this.hp / this.maxHp, again = this.half.includes(id); this.done.push(id); this.half = this.half.filter((n) => n !== id); this.hp = this.maxHp * Math.min(1, k + 0.15); this.refresh(); this.flash = 0.6; play('slam'); play('bless'); const x = this.x + (REPAIRS[id].part === 'house' ? HX : GX); for (let i = 0; i < 4; i++) G.fx.dust(V(x + rnd(-4, 4), this.y + 0.4, this.z + 4.6), 10, 4); G.fx.bubbles(V(x, this.y + 2.5, this.z + 4.6), 30); G.ui.inv(); if (!again) { G.earn(40, 1); G.goal(id); } G.save(); return true; }
+  fix(id) { if (this.why(id)) { play('dry'); return false; } pay(G.inv, this.cost(id)); const k = this.hp / this.maxHp, again = this.half.includes(id); this.done.push(id); this.half = this.half.filter((n) => n !== id); this.hp = this.maxHp * Math.min(1, k + 0.15); this.refresh(); this.flash = 0.6; play('slam'); play('bless'); const x = this.x + (REPAIRS[id].part === 'house' ? HX : GX); for (let i = 0; i < 4; i++) G.fx.dust(V(x + rnd(-4, 4), this.y + 0.4, this.z + 4.6), 10, 4); G.fx.bubbles(V(x, this.y + 2.5, this.z + 4.6), 30); G.ui.inv(); if (!again) { G.goal(id); } G.save(); return true; }
   get finished() { return this.done.length === Object.keys(REPAIRS).length; }
   offer() { if (this.hp < this.maxHp * 0.97) { const { cost, gives } = HOUSE.patch; return { text: `Mend the damage (${cost.wood} wood)`, lack: missing(G.inv, cost).length, go: () => { if (!pay(G.inv, cost)) return G.ui.say(`Mending it takes ${cost.wood} wood.`); this.hp = Math.min(this.maxHp, this.hp + this.maxHp * gives); this.flash = 0.3; play('clank'); G.ui.inv(); } }; } return { text: this.finished ? 'Look at what you did' : 'What’s left to fix', go: () => G.openCraft('home') }; }
   status() { const p = Math.round(this.hp / this.maxHp * 100), n = Object.keys(REPAIRS).length; return this.finished ? p < 97 ? `${p}%` : 'Dry as a bone' : `${p < 97 ? `${p}% · ` : ''}${this.done.length} of ${n} repairs done`; }

@@ -12,7 +12,7 @@ const SAYS = {
     [() => 1, '“I don’t do the dishes. I do justice.”'], [() => 1, '“Somebody left the seat up. It was me. It stays up.”'], [() => 1, '“Rent? I’m paying in presence.”'], [() => G.mates.length > 1, '“Tell him to stop playing pool at night. He plays alone and he loses.”']] },
 };
 /** Hits one of them without making it Jon's fault: they go after whoever hurt them, and that wasn't him. */
-const smack = (e, ...a) => { const was = e.angry; e.hurt(...a); e.angry = was; };
+export const smack = (e, ...a) => { const was = e.angry; e.hurt(...a); e.angry = was; };
 /** A pool ball that knows where it's going. */
 const balls = [];
 const throwBall = (o, e, d, n) => { const m = mesh(n, 0.85); m.position.copy(o); balls.push({ m, p: o.clone(), v: t1.copy(e.pos).setY(e.pos.y + e.h * 0.5).sub(o).normalize().multiplyScalar(25).clone(), e, d, t: 0 }); play('cue', clamp(1.2 - o.distanceTo(G.player.pos) / 40, 0.15)); };

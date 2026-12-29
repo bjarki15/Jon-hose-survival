@@ -1,5 +1,5 @@
 // What falls out of things when they break. It lies where it fell until Jon comes for it: the hose reaches a good thirty metres, and the hydrant in the middle never runs dry, so without this he could stand there and water his way to everything on the island.
-import { G, V, clamp, rnd } from './util.js'; import { ITEMS, LOOT } from './rules.js'; import { shape } from './shapes.js'; import { play } from './audio.js';
+import { G, V, clamp, rnd } from './util.js'; import { ITEMS, LOOT, UPGRADES } from './rules.js'; import { shape } from './shapes.js'; import { play } from './audio.js';
 G.loot = []; let told = 0; const t1 = V();
 const grow = (l) => l.m.scale.setScalar(Math.min(1.5, 0.85 + l.n * 0.09));
 export const loot = {
@@ -11,8 +11,8 @@ export const loot = {
   },
   remove(l) { G.scene.remove(l.m); G.loot.splice(G.loot.indexOf(l), 1); },
   step(dt) {
-    const P = G.player; for (const l of [...G.loot]) { l.t += dt; l.hop = Math.max(0, l.hop - dt * 4); if (l.h > 0 || l.v > 0) { l.v -= 16 * dt; l.h += l.v * dt; if (l.h <= 0) l.h = l.v = 0; }
-      const d = Math.hypot(l.x - P.pos.x, l.z - P.pos.z); if (!P.dead && !l.h && d < LOOT.reach && Math.abs(P.pos.y - l.y) < 3.5) l.fly = 1; if (l.fly && (P.dead || d > LOOT.reach * 2)) { l.fly = 0; l.y = Math.max(0, G.world.ground(l.x, l.z)); }
+    const P = G.player, reach = LOOT.reach + P.ups.magnet * UPGRADES.magnet.reach; for (const l of [...G.loot]) { l.t += dt; l.hop = Math.max(0, l.hop - dt * 4); if (l.h > 0 || l.v > 0) { l.v -= 16 * dt; l.h += l.v * dt; if (l.h <= 0) l.h = l.v = 0; }
+      const d = Math.hypot(l.x - P.pos.x, l.z - P.pos.z); if (!P.dead && !l.h && d < reach && Math.abs(P.pos.y - l.y) < 3.5) l.fly = 1; if (l.fly && (P.dead || d > reach * 2)) { l.fly = 0; l.y = Math.max(0, G.world.ground(l.x, l.z)); }
       if (l.fly) { l.fly += dt * 3; const s = Math.min(d, 5 * l.fly * l.fly * dt); if (d > 0.01) { l.x += (P.pos.x - l.x) / d * s; l.z += (P.pos.z - l.z) / d * s; } l.y += (P.pos.y + 0.9 - l.y) * Math.min(1, dt * 7); if (d - s < 0.7) { this.remove(l); play('take'); G.gain(l.k, l.n, t1.set(l.x, l.y, l.z).clone()); continue; } }
       l.m.position.set(l.x, l.y + l.h + 0.06 + Math.sin(l.t * 2.4) * 0.05 + l.hop * 0.25, l.z); l.m.rotation.y += dt * (l.fly ? 9 : 0.7); if (rnd() < dt * 2.2 && d < 50) G.fx.glow.add(l.x + rnd(-0.3, 0.3), l.y + 0.2, l.z + rnd(-0.3, 0.3), 0, rnd(0.7, 1.5), 0, 0.05, 0, 0.9, 1.3, 1, 0.4, 0.8); }
   },

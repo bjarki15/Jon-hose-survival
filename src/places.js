@@ -21,6 +21,8 @@ export const REALMS = {
 /** Holy water in the middle, ten hydrants round the island. */ export const SPRINGS = [[0, 0, 'holy'], ...[[38, -34], [-46, -14], [-38, 38], [36, 42], [-14, -58], [118, 40], [-92, 26], [-52, -112], [22, 118], [112, -58]].map((p) => [...p, 'hydrant'])];
 /** Where Jon lives: the middle of the house and garage together, and the yard, half as wide and deep. */ export const HOME = { x: 0, z: -21, y: 1.32, w: 10.4, d: 6.4 };
 export const POND = { x: -58, z: -72, r: 17 };
+/** Where Beggo sells things, a little way off the path east, and where he parks when he's paid to stay the night. */ export const TRUCK = { x: 49, z: -7, yaw: -1.35, home: [21, -9, 0.35] };
+/** A dog sits here. */ export const STRAY = { x: -39, z: -61 };
 /** The sandbar out to the last portal. */ const BAR = [[-118, 88], [-140, 101]];
 const seg = (x, z, [ax, az], [bx, bz]) => { const t = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)); return Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az)); };
 
