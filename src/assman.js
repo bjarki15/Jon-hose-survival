@@ -22,9 +22,11 @@ class Toss {
   land() { const { x, y, z } = this, P = G.player; this.kill(); play('slam'); play('shatter'); G.fx.shake(0.3); G.fx.dust(V(x, y, z), 16, 7); G.fx.ring({ x, y: y + 0.1, z }, 2.6, 0.3, 0xffe2a0, { w: 0.35 }); if (Math.hypot(P.pos.x - x, P.pos.z - z) < 2.6 && Math.abs(P.pos.y - y) < 2) hurt(C.toss, { x, z }, 9); G.boss?.crush?.(x, z, 2, C.built * 0.4); if (this.stay && G.boss?.alive && y > 0.4) { const e = makeFoe('bidet', V(x, y + 0.4, z), false); e.his = 1; e.angry = G.t + 99; G.enemies.push(e); } }
 }
 export class AssMan {
-  constructor(x, z) {
+  /** mate: he lives in the garage, and hasn't come for a fight. */
+  constructor(x, z, mate) {
     Object.assign(this, { name: 'ASS MAN', song: 'boss3', bye: 'Ass Man flew off with his nose in the air. Fill the throne again when you’re ready.', hp: C.hp, maxHp: C.hp, alive: true, phase: 1, bowl: 0, state: 'enter', t: 0, k: 0, fired: 0, n: 0, yaw: 0, flash: 0, r: 1.1, h: 3.4, lid: 0, tip: 0, wet: 0, side: 1, spin: 0, lean: 0, hipD: 0, tw: 0, hd: 0, push: 0, wantTip: 0, warns: [], size: SMALL });
     this.c = spawnChar('assman'); this.c.root.scale.setScalar(S); this.th = spawnChar('master'); G.scene.add(this.c.root, this.th.root); this.rig = new Rig(this.c); this.rig.headScale = 1.1; this.jet = new Jet(C.jet); this.jy = -0.05; this.home = V(x, 0, z); this.vel = V(); this.core = V(); this.bob = new Spring(0, 1.8, 0.4); this.tilt = new Spring(0, 2.2, 0.35); this.cape = [0, 0, 0, 0].map((_, i) => new Spring(0, 2.6 - i * 0.35, 0.35)); this.hS = { L: V(0.4, 1, 0.1), R: V(-0.4, 1, 0.1) };
+    if (mate) { this.pos = V(x, G.world.ground(x, z) + 0.07, z); this.core.copy(this.pos); this.drop = 0; return; }
     // it's Jon's throne he takes, so that one is gone until he is
     this.mine = G.built.find((b) => b.k === 'throne' && Math.hypot(b.x - x, b.z - z) < 0.1); if (this.mine) { this.mine.m.visible = false; const i = G.world.cols.indexOf(this.mine.col); if (i >= 0) G.world.cols.splice(i, 1); this.yaw = this.mine.yaw; }
     this.pos = V(x, G.world.ground(x, z) + 0.17, z); this.core.copy(this.pos); this.drop = 30; for (const e of G.enemies) if (!e.dead && Math.hypot(e.pos.x - x, e.pos.z - z) < 50) { G.fx.mist(V(e.pos.x, e.pos.y + 0.9, e.pos.z), 14, 0.6, 0.35); e.dead = 1; e.remove(); } G.ui.say('Ass Man: “There is only one throne. Get away from it.”', 1); this.draw(0.001, 0);

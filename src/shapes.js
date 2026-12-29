@@ -13,6 +13,8 @@ function part(g, color, kind, p = [0, 0, 0], r = [0, 0, 0], o = {}) {
 const box = (x, y, z) => new THREE.BoxGeometry(x, y, z), cyl = (a, b, h, n = 12) => new THREE.CylinderGeometry(a, b, h, n);
 /** Pushes the points about a little, the same way for points in the same place, so nothing tears. */
 const rough = (g, k) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), h = (a) => { const s = Math.sin(x.toFixed(2) * 12.9 + y.toFixed(2) * 78.2 + z.toFixed(2) * 37.7 + a) * 43758.5; return (s - Math.floor(s) - 0.5) * k; }; p.setXYZ(i, x + h(1), y + h(2), z + h(3)); } return g; };
+export { part, box, cyl, rough, CLOTH, METAL, RUBBER, STONE, LEATHER };
+/** Parts, melted into one thing. */ export const melt = (L) => { const m = new THREE.Mesh(mergeGeometries(L), characterMat()); m.castShadow = m.receiveShadow = true; return m; };
 const cache = {};
 const MAKE = {
   tree() { const L = [part(rough(cyl(0.16, 0.34, 2.4, 9), 0.05), '#5a3a22', LEATHER, [0, 1.2, 0])]; const G = ['#1f5a35', '#27693d', '#317a45', '#3f8a4c']; for (let i = 0; i < 4; i++) L.push(part(rough(new THREE.ConeGeometry(1.75 - i * 0.36, 1.7, 11, 2), 0.2), G[i], 0, [R(-0.08, 0.08), 2.1 + i * 0.95, R(-0.08, 0.08)], [0, i * 1.3, 0], { flat: 1, rough: 0.95 })); return L; },

@@ -1,6 +1,6 @@
 # Jon Hose: Survival
 
-A survival crafting game in the browser. One island, one hose. You drink the water, grow with it, fight with it and break things with it, and there is never quite enough. Built on [Jon Hose 2](https://github.com/Etienneg93/jon-hose-2).
+A survival crafting game in the browser. Jon lives in a house that leaks, next to a garage that was never finished. Repair the one and finish the other, and keep them standing at night. You drink the water, grow with it, fight with it and break things with it, and there is never quite enough. Built on [Jon Hose 2](https://github.com/Etienneg93/jon-hose-2).
 
 **Run it:** `npx serve` in this folder, then open the address it prints. No build step, and nothing is loaded from other sites. It has to be a web server: browsers block modules and models over `file://`.
 
@@ -14,11 +14,16 @@ A survival crafting game in the browser. One island, one hose. You drink the wat
 | Use, pick, repair | E | X |
 | Craft | Tab or C | Y |
 | Skills | L | View |
+| What’s left to fix at home | H, or E at the front door | View, then D-pad right |
 | Drink from the tank / eat a melon | R / Q | LB / RB |
 | Turn what you're placing | Z or wheel | D-pad right |
 | Pause | Esc or P | Start |
 
-A day is five minutes and a night two and a half. The big hydrant in the middle never runs out on you. At night they come out of the sea: about half of those who can drink go to empty it, the rest go for what you built, and they only bother with you if you're close or hurt them. Drunk dry, it stays that way for twenty seconds. From day 2 the odd one tries it by day too. Go down, and your bag stays where you fell. Experience stays with you. The game saves itself in the browser.
+A day is five minutes and a night two and a half. The big hydrant in the middle never runs out on you. At night they come out of the sea: about half of those who can drink go to empty it, the rest go for the house and what you built, and they only bother with you if you're close or hurt them. Drunk dry, it stays that way for twenty seconds. From day 2 the odd one tries it by day too. Go down, and you wake up at your own front door, but your bag stays where you fell. Experience stays with you. The game saves itself in the browser.
+
+**The house.** Nine repairs, five on the house and four on the garage. Three you can do right away; the rest wait for a boss: two for The Cloud, two for The Slayer, two for Ass Man. Every one makes the house stronger and does something of its own. If they wear the house down to nothing at night, the last repair comes undone and costs half to do again, at most once a night. Wood mends ordinary damage. All nine done, and you've finished the game; you can go on living there.
+
+**The flatmates.** The Slayer and Ass Man move into the garage once you've beaten them (The Cloud doesn't: he's a cloud). By day they rest and patch the house a little. At night they fight for it: one throws pool balls and swings his cue, the other rams and claps. They can be knocked out for a while. More enemies come for each of them. Old saves get them too.
 
 **Levels.** Everything you do gives experience: beating them, gathering, building, ticking off goals, making it to dawn, and most of all the bosses. Each level gives a little health back and one skill point. There are twenty levels, so 19 points, and 24 places to put them: health, damage, water, speed, thirst, healing, luck and sturdier buildings. A save from before there were levels gets credit for what it has done.
 
@@ -33,13 +38,14 @@ A day is five minutes and a night two and a half. The big hydrant in the middle 
 - `src/world.js`: the island, sea, sky, light, collision, and what can be broken. Where the trees stand depends on the order things are placed in, so changing that breaks old saves: raise `SAVE_V`.
 - `src/player.js`, `src/foes.js`, `src/built.js`: Jon, the enemies, everything you can build.
 - `src/cloud.js`: the first boss; the order of its attacks is in `PLAN`, its numbers in `CLOUD` in `rules.js`. `src/shots.js`: packets, fire, rings over the ground. `src/district.js`: the Boiler District and the firewall.
+- `src/house.js`: the house and garage, with a before and an after for every repair in `REPAIRS` in `rules.js`. `src/mates.js`: the flatmates, numbers in `MATES`.
 - `src/slayer.js`: the second boss, same layout, numbers in `SLAYER`. `src/pool.js`: his balls. `src/rubble.js`: Rubble Row and the eight ball on the bridge.
 - `src/assman.js`: the third boss, same layout, numbers in `ASS`. `src/air.js`: the Bidet and the Gasbag. `src/cloudline.js`: Cloudline and the golden gate.
 - `src/shapes.js`: models made in code. `src/ui.js`: the screen. `src/main.js`: camera, saving, the loop.
 - From Jon Hose 2, nearly as they were: `rig`, `look`, `fx`, `hose`, `audio`, `input`, `assets`, `util`, `cloudface`, plus the poses in `player.js` and `foes.js`.
 
 ## Tests
-`npm test` checks the rules. `npm run test:play`, `test:boss`, `test:slayer`, `test:ass`, `test:night` and `test:level` play the game in Chromium and need Playwright; `SHOTS=folder` keeps pictures. `BOT=3 node test/assman.js` only lets a simple player fight him three times, and `SIM=1,2,4 node test/night.js` plays those nights, for tuning.
+`npm test` checks the rules. `npm run test:play`, `test:boss`, `test:slayer`, `test:ass`, `test:night`, `test:level` and `test:home` play the game in Chromium and need Playwright; `SHOTS=folder` keeps pictures. `BOT=3 node test/assman.js` only lets a simple player fight him three times, and `SIM=1,2,4 node test/night.js` plays those nights, for tuning.
 
 ## Not in yet
 More bosses and the districts they open.

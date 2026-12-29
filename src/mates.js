@@ -1,0 +1,83 @@
+// Who lives in the garage. Beat The Slayer or Ass Man and he moves in: a mattress by day, a fight by night. They look and move like the bosses they were, with fewer tricks and a different idea of who to hit.
+import { G, V, clamp, damp, rnd, angDiff } from './util.js'; import { MATES } from './rules.js'; import { Slayer } from './slayer.js'; import { AssMan } from './assman.js'; import { mesh } from './pool.js'; import { HOME } from './world.js'; import { play } from './audio.js';
+const t1 = V(), X0 = HOME.x, Z0 = HOME.z;
+/** by day, and by night when there's nobody to hit. dir: which way he looks. */
+const SPOT = { slayer: { bed: [4.7, 0.6, 0.3], post: [6.5, 9] }, ass: { bed: [2.3, 0.5, 0], post: [-5, 9] } };
+const SAYS = {
+  slayer: { in: '“Nice slab. I’ll take the left side.”', out: '“Give me a minute. That one was wearing a boot.”', back: '“Rack them up again.”', talk: [
+    [() => !G.house.has('lid'), '“I’ve slept under worse. No, I haven’t.”'], [() => G.house.has('lid') && !G.house.has('block'), '“A roof with no walls. That’s a bus stop.”'], [() => G.house.has('door'), '“It goes up. It goes down. I’ve been at it for an hour.”'], [() => !G.house.has('roof'), '“Your roof leaks. I like it. It’s the only thing that ever put me out.”'],
+    [() => 1, '“You said no smoking in the garage. I’m not smoking. I’m smouldering.”'], [() => 1, '“Eight ball, corner pocket. The Mook is the pocket.”'], [() => 1, '“You still owe me a boot.”'], [() => G.mates.length > 1, '“He flushes at four in the morning. There’s no plumbing.”']] },
+  ass: { in: '“I’ll take the garage. You may keep the house.”', out: '“I’m not down. I’m sitting.”', back: '“Where was I? Above everybody.”', talk: [
+    [() => !G.house.has('bath'), '“When is the golden bathroom ready? I’m asking for the island.”'], [() => G.house.has('bath'), '“The tub is outside. Bold. I respect it.”'], [() => !G.house.has('block'), '“I don’t need walls. Walls need me.”'],
+    [() => 1, '“I don’t do the dishes. I do justice.”'], [() => 1, '“Somebody left the seat up. It was me. It stays up.”'], [() => 1, '“Rent? I’m paying in presence.”'], [() => G.mates.length > 1, '“Tell him to stop playing pool at night. He plays alone and he loses.”']] },
+};
+/** Hits one of them without making it Jon's fault: they go after whoever hurt them, and that wasn't him. */
+const smack = (e, ...a) => { const was = e.angry; e.hurt(...a); e.angry = was; };
+/** A pool ball that knows where it's going. */
+const balls = [];
+const throwBall = (o, e, d, n) => { const m = mesh(n, 0.85); m.position.copy(o); balls.push({ m, p: o.clone(), v: t1.copy(e.pos).setY(e.pos.y + e.h * 0.5).sub(o).normalize().multiplyScalar(25).clone(), e, d, t: 0 }); play('cue', clamp(1.2 - o.distanceTo(G.player.pos) / 40, 0.15)); };
+const drop = (b) => { b.dead = 1; G.scene.remove(b.m); b.m.material.dispose(); };
+const stepBalls = (dt) => { for (const b of balls) { b.t += dt; const { p, v, e } = b; if (!e.dead && !e.gone) { t1.copy(e.pos).setY(e.pos.y + e.h * 0.5).sub(p); if (t1.length() < e.r + 0.55) { const l = Math.hypot(v.x, v.z) || 1; smack(e, b.d, v.x / l, v.z / l, 5 / e.d.mass, 2); G.fx.sparks(p, 9, 6); play('ball', clamp(1.2 - p.distanceTo(G.player.pos) / 40, 0.15)); drop(b); continue; } v.lerp(t1.normalize().multiplyScalar(25), 1 - Math.exp(-9 * dt)); } p.addScaledVector(v, dt); b.m.position.copy(p); b.m.rotation.x += dt * 20; if (rnd() < 0.6) G.fx.flame(p.x, p.y, p.z, 0.35); if (b.t > 1.4 || p.y < G.world.ground(p.x, p.z)) drop(b); } for (let i = balls.length; i--;) if (balls[i].dead) balls.splice(i, 1); };
+
+/** What the two have in common: who they go for, how much they can take, and what they have to say. */
+const flatmate = (Boss, id) => class extends Boss {
+  constructor() { const s = SPOT[id]; super(X0 + s.bed[0], Z0 + s.bed[1], 1); const d = MATES[id]; Object.assign(this, { k: 'mate', id, d: { name: d.name }, m0: d, hp: d.hp, maxHp: 0, cd: 1, out: 0, says: Math.floor(rnd(8)), col: { r: 0.7 }, mate: 1, fight: 0, yaw: s.bed[2] }); }
+  get x() { return this.pos.x; } get z() { return this.pos.z; }
+  get full() { return this.m0.hp * (G.house.has('door') ? 1.5 : 1); } get punch() { return G.house.has('block') ? 1.25 : 1; }
+  /** The one closest to the house, of those he can get to. The one he's already on gets a head start. */
+  pick() { let best = null, bd = 1e9; for (const e of G.enemies) { if (e.dead || !(e.raid || e.role) || G.world.zone(e.pos.x, e.pos.z)) continue; const h = Math.min(G.house.near(e.pos.x, e.pos.z).d, Math.hypot(e.pos.x, e.pos.z) + 3); if (h > this.m0.range) continue; const d = h + Math.hypot(e.pos.x - this.pos.x, e.pos.z - this.pos.z) * 0.8 - (e === this.foe ? 5 : 0); if (d < bd) { bd = d; best = e; } } return this.foe = best; }
+  /** Where he belongs right now. */
+  spot() { const s = SPOT[id], c = G.now(); return c.night && !G.boss ? [X0 + s.post[0], Z0 + s.post[1], 0] : [X0 + s.bed[0], Z0 + s.bed[1], s.bed[2]]; }
+  hurt(d) { if (this.out) return; this.hp -= d; this.flash = 0.8; play('hit'); if (this.hp > 0) return; this.hp = 0; this.out = this.m0.rest * (G.house.has('lid') ? 0.5 : 1); this.set(this.rest); this.tilt.v = 8; play('slam'); G.fx.dust(this.pos, 16, 5); this.speak(SAYS[id].out); }
+  speak(t) { G.ui.say(`${this.d.name}: ${t}`); }
+  offer() { return this.foe || this.out || this.fight ? null : { text: `Talk to ${this.d.name}`, go: () => { const L = SAYS[id].talk.filter(([f]) => f()); this.speak(L[this.says++ % L.length][1]); } }; }
+  status() { return this.out ? 'Taking a breather' : this.foe ? 'Busy' : this.hp < this.full - 1 ? `${Math.round(this.hp / this.full * 100)}%` : ''; }
+  /** What happens to both, whatever they're doing. True while he's having a rest. */
+  live(dt) { this.t += dt; this.cd -= dt; this.flash = Math.max(0, this.flash - dt * 3); this.fight = Math.max(0, this.fight - dt); if (this.out) { this.out -= dt; if (this.out <= 0) { this.out = 0; this.hp = this.full; this.set('idle'); this.speak(SAYS[id].back); } return true; } if (!this.foe && !G.now().night) { this.hp = Math.min(this.full, this.hp + dt * 12); G.house.hp = Math.min(G.house.maxHp, G.house.hp + dt * 1.2); /* they patch things up when nobody is looking */ } return false; }
+};
+
+class SlayerMate extends flatmate(Slayer, 'slayer') {
+  rest = 'down';
+  update(dt) {
+    const p = this.pos, v = this.vel, W = G.world, m = this.m0, rest = this.live(dt), e = rest || G.boss ? this.foe = null : this.state === 'idle' ? this.pick() : this.foe; this.push = damp(this.push, 0, 9, dt); this.heat = damp(this.heat, e || G.now().night && !rest && !G.boss ? 0.55 : 0, 1.5, dt); let mx = 0, mz = 0, to = this.yaw, turn = 8, sp = 5.4;
+    const dx = e ? e.pos.x - p.x : 0, dz = e ? e.pos.z - p.z : 0, d = Math.hypot(dx, dz) || 0.01, far = d > 14 || e && G.house.between(p.x, p.z, e.pos.x, e.pos.z, -0.1); if (e) { to = Math.atan2(dx, dz); this.fight = 2; }
+    switch (this.state) {
+      case 'idle': {
+        if (e && d < 3.9 && this.cd < 0) { this.set('sweep'); play('wind'); break; } if (e && !far && this.cd < 0) { this.set('volley'); play('wind'); break; }
+        const g = e ? far ? [e.pos.x, e.pos.z] : null : this.spot(); if (g) { const l = Math.hypot(g[0] - p.x, g[1] - p.z); if (e || l > 0.7) { const [x, z] = G.house.route(p.x, p.z, g[0], g[1]), q = Math.hypot(x - p.x, z - p.z) || 1; mx = (x - p.x) / q; mz = (z - p.z) / q; if (!e) { to = Math.atan2(mx, mz); sp = 3.4; } } else to = g[2]; } break; }
+      case 'volley': if (!this.fired && this.t > 0.55) this.fired = 1; if (this.fired && this.k < 3 && this.t > 0.55 + this.k * 0.24) { const q = e && !e.dead ? e : this.pick(); this.k++; if (q) { this.push = 1; throwBall(V(p.x + Math.sin(this.yaw) * 1.4, p.y + 1.1, p.z + Math.cos(this.yaw) * 1.4), q, m.ball * this.punch, Math.floor(rnd(15))); } } if (this.t > 1.5) { this.cd = m.cd - 1.2; this.set('idle'); } break;
+      case 'sweep': if (this.t > 0.68) { if (!this.fired) { this.fired = 1; play('boost'); G.fx.ring({ x: p.x, y: p.y + 0.1, z: p.z }, 4.3, 0.3, 0xffb060, { w: 0.35 }); for (const q of [...G.enemies]) { const x = q.pos.x - p.x, z = q.pos.z - p.z, l = Math.hypot(x, z) || 1; if (!q.dead && l < 4.3 + q.r && Math.abs(q.pos.y - p.y) < 3) smack(q, m.sweep * this.punch, x / l, z / l, 9 / q.d.mass, 5); } } if (this.t < 1.05) this.spin += dt * 17; else this.spin = 0; } if (this.t > 1.25) { this.spin = 0; this.cd = m.cd - 0.8; this.set('idle'); } break;
+      case 'down': turn = 0; break;
+    }
+    const l = Math.hypot(mx, mz); v.x = damp(v.x, l ? mx * sp : 0, 8, dt); v.z = damp(v.z, l ? mz * sp : 0, 8, dt); const ox = p.x, oz = p.z; p.x += v.x * dt; p.z += v.z * dt; W.collide(p, this.r, this.h); if (W.ground(p.x, p.z) < 0.3) { p.x = ox; p.z = oz; v.x = v.z = 0; } /* pushed up against a tree: go round it */ if (l && Math.hypot(p.x - ox, p.z - oz) < sp * dt * 0.3) { this.stuck = (this.stuck || 0) + dt; if (this.stuck > 0.3) { p.x += mz * dt * 4 * this.side; p.z -= mx * dt * 4 * this.side; } if (this.stuck > 1.6) { this.stuck = 0; this.side *= -1; } } else this.stuck = 0;
+    p.y = damp(p.y, W.floor(p.x, p.z, p.y + 0.4), 18, dt); this.land = 1; this.yaw += clamp(angDiff(this.yaw, to), -turn * dt, turn * dt); this.draw(dt, to);
+  }
+}
+
+class AssMate extends flatmate(AssMan, 'ass') {
+  rest = 'land';
+  constructor() { super(); this.phase = 1; this.state = 'land'; this.ty = 0; }
+  update(dt) {
+    const p = this.pos, v = this.vel, W = G.world, m = this.m0, rest = this.live(dt), e = rest || G.boss ? this.foe = null : this.state === 'idle' || this.riding ? this.pick() : this.foe, night = G.now().night && !G.boss; let to = this.yaw, up = 0.5, sp = 7.5;
+    if (this.riding) { if (!e && !night && !rest) { this.yaw = SPOT.ass.bed[2]; return this.draw(dt, this.yaw); } /* off the pot */ this.phase = 2; this.set(rest ? this.rest : 'idle'); play('boost'); }
+    const dx = e ? e.pos.x - p.x : 0, dz = e ? e.pos.z - p.z : 0, d = Math.hypot(dx, dz) || 0.01; if (e) { to = Math.atan2(dx, dz); this.fight = 2; } let gx = 0, gz = 0, go = 0;
+    const fly = (x, z, s) => { const q = G.house.route(p.x, p.z, x, z), l = Math.hypot(q[0] - p.x, q[1] - p.z) || 1; go = Math.min(1, l) * s; gx = (q[0] - p.x) / l; gz = (q[1] - p.z) / l; };
+    switch (this.state) {
+      case 'idle': {
+        if (e) { const shut = G.house.between(p.x, p.z, e.pos.x, e.pos.z, 0.6); if (this.cd < 0 && !shut) { let n = 0; for (const q of G.enemies) if (!q.dead && q.pos.distanceTo(p) < 4.4) n++; if (n > 2) { this.set('clap'); this.t = 0.8; play('charge'); break; } if (d < 12) { this.set('hip'); play('charge'); break; } } if (d > 8 || shut) fly(e.pos.x, e.pos.z, 9.5); else if (d < 4) { gx = -dx / d; gz = -dz / d; go = 5; } }
+        else { const g = this.spot(), l = Math.hypot(g[0] - p.x, g[1] - p.z); if (l > 0.5) { fly(g[0], g[1], 6); to = Math.atan2(gx, gz); } else if (!night) { /* home. Sits down */ this.phase = 1; this.set('land'); p.set(g[0], this.pos.y, g[1]); this.yaw = g[2]; v.set(0, 0, 0); this.pos.y = W.ground(g[0], g[1]) + 0.07; return this.draw(dt, this.yaw); } else to = g[2]; } break; }
+      case 'hip': if (this.t < 0.45) break; if (!this.fired) { this.fired = 1; this.hitL = new Set(); this.dash = Math.min(15, d + 4); const l = d; v.set(dx / l * 27, 0, dz / l * 27); this.yaw = to; play('boost'); } to = this.yaw; up = 0.25; this.dash -= 27 * dt; for (const q of [...G.enemies]) { const x = q.pos.x - p.x, z = q.pos.z - p.z, l = Math.hypot(x, z) || 1; if (!q.dead && !this.hitL.has(q) && l < 1.5 + q.r && Math.abs(q.pos.y - p.y) < 3.2) { this.hitL.add(q); play('thwack'); smack(q, m.hip * this.punch, Math.sin(this.yaw), Math.cos(this.yaw), 9 / q.d.mass, 6); } } if (rnd() < 0.8) G.fx.dust(p, 1, 2); if (this.dash < 0 || W.ground(p.x, p.z) < -0.3) { v.multiplyScalar(0.2); this.cd = m.cd - 0.6; this.set('idle'); } break;
+      case 'clap': if (this.t > 1.6 && !this.fired) { this.fired = 1; play('clap'); G.fx.shake(0.15); G.fx.ring({ x: p.x, y: p.y + 0.3, z: p.z }, 6, 0.4, 0xffe2a0, { w: 0.3 }); for (const q of [...G.enemies]) { const x = q.pos.x - p.x, z = q.pos.z - p.z, l = Math.hypot(x, z) || 1; if (!q.dead && l < 6) smack(q, m.clap * this.punch, x / l, z / l, 11 / q.d.mass, 6); } } if (this.t > 2.2) { this.cd = m.cd; this.set('idle'); } break;
+      case 'land': up = 0; break;
+    }
+    if (this.state !== 'hip' || !this.fired) { v.x = damp(v.x, gx * go, 6, dt); v.z = damp(v.z, gz * go, 6, dt); } p.x += v.x * dt; p.z += v.z * dt; if (W.collide(p, 0.6, 1.9) /* under the garage roof, which he'd hit with his throne on */ && this.state === 'hip' && this.fired) this.dash -= 3; p.y = damp(p.y, Math.max(0, W.ground(p.x, p.z)) + up, 7, dt); this.yaw += clamp(angDiff(this.yaw, to), -9 * dt, 9 * dt); this.draw(dt, to);
+  }
+}
+const KIND = { slayer: SlayerMate, ass: AssMate };
+G.mates = [];
+export const mates = {
+  /** One more in the garage. now: he already lived there when the save was made. */
+  add(id, now) { if (!KIND[id] || G.mates.some((m) => m.id === id)) return; const m = new KIND[id](); m.hp = m.full; G.mates.push(m); if (id === 'slayer') { G.house.pool.visible = true; G.house.refresh(); } if (now) return; G.fx.mist(V(m.pos.x, m.pos.y + 1.2, m.pos.z), 26, 0.9, 0.35); this.news = { m, t: 5 }; },
+  reset(beaten) { for (const m of G.mates) m.remove(); G.mates.length = 0; for (const b of balls) drop(b); balls.length = 0; this.news = null; G.house.pool.visible = false; for (const id in KIND) if (beaten.has(id)) this.add(id, 1); G.house.refresh(); },
+  step(dt) { for (const m of G.mates) m.update(dt); stepBalls(dt); const n = this.news; if (n && !G.boss && (n.t -= dt) < 0) { if (n.said) { n.m.speak(SAYS[n.m.id].in); this.news = null; } else { n.said = 1; n.t = 4; play('coin'); G.ui.say(`${n.m.d.name} has moved into your garage. He helps out at night.`); } } },
+};

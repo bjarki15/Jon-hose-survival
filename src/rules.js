@@ -31,7 +31,7 @@ export const NODES = {
 
 /** Everything you can make. place: stands on the ground. up: improves Jon, `max` times. bench: needs a workbench within reach. calls: brings a boss, and nothing can hurt it while there is one. wall: may stand right next to another one. after: only on the list once that boss is beaten. */
 export const RECIPES = {
-  bench: { name: 'Workbench', cost: { wood: 10, scrap: 4 }, place: 1, hp: 220, r: 0.95, h: 1.05, does: 'Unlocks the rest of the list. You wake up here if you go down.' },
+  bench: { name: 'Workbench', cost: { wood: 10, scrap: 4 }, place: 1, hp: 220, r: 0.95, h: 1.05, does: 'Unlocks the rest of the list.' },
   planter: { name: 'Planter', cost: { wood: 6, rubber: 2 }, place: 1, hp: 90, r: 0.8, h: 0.9, does: 'Hose it down and it grows melons.' },
   wall: { name: 'Barricade', cost: { wood: 5 }, place: 1, wall: 1, hp: 200, box: [1.5, 0.22], r: 1.5, h: 1.7, does: 'They have to break it to get past it.' },
   lamp: { name: 'Street lamp', cost: { wood: 2, scrap: 4, sludge: 1 }, place: 1, hp: 80, r: 0.22, h: 3.4, does: 'Whoever walks in its light is slower.' },
@@ -83,7 +83,38 @@ export const FOES = {
   bidet: { hp: 190, xp: 25, speed: 0, dmg: 6, r: 0.62, h: 1.35, mass: 9, day: 1e9, w: 0, sludge: 3 }, // never in a raid: it can't walk
 };
 /** What they come for. drink: how many of those who can go for the water in the middle; the rest go for what's built. scouts: the same, for the stragglers of the day, from day 2. see: how close Jon has to be before a raider bothers with him. rush: how much faster they go when they know what they want. */
-export const NIGHT = { alive: 14, count: (day) => Math.round(4 + day * 3), drink: 0.5, scouts: 0.35, see: 4.5, rush: 1.2 };
+export const NIGHT = { alive: 14, count: (day, mates = 0) => Math.round(4 + day * 3 + mates * (3 + day * 0.5)), /* word gets around: more of them come when there is somebody to come for */ drink: 0.5, scouts: 0.35, see: 4.5, rush: 1.2 };
+
+/** Jon's house. hp, and more for every repair. patch: what mending the damage takes and gives. stone: how much less it feels once the walls are stone. eaves: health per second and reach, once the pipes point the right way. bath: health per second at the tub. wake: health you wake up with, before and after the roof. left: how much of it still stands after they have wrecked it. */
+export const HOUSE = { hp: 900, more: 150, patch: { cost: { wood: 3 }, gives: 0.25 }, stone: 0.7, eaves: { dps: 7, reach: 2.8 }, bath: 4, wake: [60, 90], left: 0.4, near: 4 };
+/** What has to be done to it, in the order it's listed. part: house or garage. needs: what has to be there first. after: the boss it has to wait for. */
+export const REPAIRS = {
+  roof: { part: 'house', name: 'Patch the roof', cost: { wood: 14, rubber: 4 }, does: 'Dry beds. You wake up with more health.' },
+  windows: { part: 'house', name: 'New windows', cost: { wood: 6, scrap: 8 }, does: 'Glass instead of planks. Somebody might be home.' },
+  frame: { part: 'garage', name: 'Garage: posts and beams', cost: { wood: 24, scrap: 6 }, does: 'It’s starting to look like something. There’s a workbench in it.' },
+  pipes: { part: 'house', name: 'Stop the leak', cost: { copper: 8, rubber: 6 }, after: 'cloud', does: 'New pipes. The water comes out along the eaves now, on whoever is trying to get in.' },
+  lid: { part: 'garage', name: 'Garage: a roof', cost: { scrap: 14, copper: 6 }, after: 'cloud', needs: 'frame', does: 'Whoever lives in there gets back on his feet in half the time.' },
+  walls: { part: 'house', name: 'Stone walls', cost: { stone: 14, wood: 8 }, after: 'slayer', does: 'The house feels 30% less of what they do to it.' },
+  block: { part: 'garage', name: 'Garage: walls', cost: { stone: 16, copper: 4 }, after: 'slayer', needs: 'frame', does: 'Room for a workout. Whoever lives in there hits 25% harder.' },
+  bath: { part: 'house', name: 'A golden bathroom', cost: { gold: 6, stone: 4, copper: 4 }, after: 'ass', does: 'Your wounds close by the tub. There was only room for it outside.' },
+  door: { part: 'garage', name: 'Garage: the door', cost: { gold: 4, scrap: 12, rubber: 4 }, after: 'ass', needs: 'block', does: 'It goes up and down by itself. Whoever lives in there takes 50% more.' },
+};
+export const BOSS = { cloud: 'The Cloud', slayer: 'The Slayer', ass: 'Ass Man' };
+/** Redoing something they broke costs half. */
+export const repairCost = (id, half = []) => Object.fromEntries(Object.entries(REPAIRS[id].cost).map(([k, n]) => [k, half.includes(id) ? Math.ceil(n / 2) : n]));
+/** Why this can't be done right now, or null when it can. */
+export function repairBlocked(id, { done, half }, inv, beaten, home) {
+  const r = REPAIRS[id]; if (done.includes(id)) return 'Done';
+  if (r.after && !beaten.has(r.after)) return `First you have to beat ${BOSS[r.after]}`;
+  if (r.needs && !done.includes(r.needs)) return `Needs “${REPAIRS[r.needs].name}” first`;
+  if (!home) return 'You have to be at home';
+  const m = missing(inv, repairCost(id, half)); return m.length ? 'Missing ' + m.map(([k, n]) => `${n} ${ITEMS[k].toLowerCase()}`).join(', ') : null;
+}
+/** Who moves into the garage once they're beaten, and what they do there at night. rest: seconds they need when they've had enough. range: how far from the house they go. */
+export const MATES = {
+  slayer: { name: 'The Slayer', hp: 420, rest: 16, range: 27, ball: 17, sweep: 28, cd: 2.6 },
+  ass: { name: 'Ass Man', hp: 380, rest: 16, range: 32, hip: 28, clap: 14, cd: 2.4 },
+};
 
 /** The Cloud. drain: water per second it takes out of every hydrant while it is up. */
 export const CLOUD = { hp: 3200, core: 2.1, body: 0.8, bolt: 16, packet: 10, wave: 13, slam: 26, drain: 8, down: 5.6, home: 60 };
@@ -120,19 +151,23 @@ export const GOALS = [
   { id: 'scrap', text: 'Blast a car wreck: 4 scrap', need: ['scrap', 4] },
   { id: 'bench', text: 'Build a workbench' },
   { id: 'skill', text: 'Level up, then spend your skill point' },
+  { id: 'roof', text: 'The roof leaks. Go home and patch it', home: 1 },
   { id: 'planter', text: 'Build a planter and water it' },
-  { id: 'night', text: 'Survive the night' },
+  { id: 'night', text: 'Keep them off the house until dawn' },
   { id: 'turret', text: 'Build a sprinkler turret' },
+  { id: 'frame', text: 'Put up the garage: posts and beams', home: 1 },
   { id: 'mast', text: 'Build a signal mast, well away from home' },
   { id: 'cloud', text: 'Switch the mast on by day and beat The Cloud' },
   { id: 'copper', text: 'Cross the causeway and break boilers: 4 copper', need: ['copper', 4], at: [100, 0] },
+  { id: 'pipes', text: 'Go home and stop the leak', home: 1 },
   { id: 'table', text: 'Build a pool table, well away from home' },
   { id: 'slayer', text: 'Rack them up after dark and beat The Slayer' },
   { id: 'stone', text: 'North from the Boiler District: 4 stone', need: ['stone', 4], at: [138, -50] },
+  { id: 'block', text: 'Give the garage walls. Somebody lives there now', home: 1 },
   { id: 'throne', text: 'Build a marble throne, well away from home' },
   { id: 'ass', text: 'Fill it, pull the chain by day and beat Ass Man' },
   { id: 'gold', text: 'South from the Boiler District, up the stairs: 4 gold', need: ['gold', 4], at: [146, 34] },
-  { id: 'five', text: 'Make it to day 5' },
+  { id: 'home', text: 'Finish the house and the garage', home: 1 },
 ];
 
 export const newInv = () => Object.fromEntries(Object.keys(ITEMS).map((k) => [k, 0]));
@@ -174,5 +209,5 @@ export function live(b, dt, sinceHit) {
 export const SAVE_V = 1;
 /** Anything unreadable, or from another version, counts as no save. */
 export function readSave(text) {
-  try { const s = JSON.parse(text); if (!s || s.v !== SAVE_V || !Number.isFinite(s.time) || !Array.isArray(s.built) || !s.p) return null; s.inv = { ...newInv(), ...s.inv }; s.beaten = Array.isArray(s.beaten) ? s.beaten : []; s.built = s.built.filter((b) => RECIPES[b.k]?.place); if (!Number.isFinite(s.xp)) s.xp = credit(s); const k = newSkills(); for (const n in k) k[n] = Math.max(0, Math.min(SKILLS[n].max, Math.floor(s.skills?.[n]) || 0)); s.skills = pointsLeft(s.xp, k) < 0 ? newSkills() : k; return s; } catch (e) { return null; }
+  try { const s = JSON.parse(text); if (!s || s.v !== SAVE_V || !Number.isFinite(s.time) || !Array.isArray(s.built) || !s.p) return null; s.inv = { ...newInv(), ...s.inv }; s.beaten = Array.isArray(s.beaten) ? s.beaten : []; s.built = s.built.filter((b) => RECIPES[b.k]?.place); if (!Number.isFinite(s.xp)) s.xp = credit(s); const k = newSkills(); for (const n in k) k[n] = Math.max(0, Math.min(SKILLS[n].max, Math.floor(s.skills?.[n]) || 0)); s.skills = pointsLeft(s.xp, k) < 0 ? newSkills() : k; const h = s.house || {}, ids = (L) => [...new Set(Array.isArray(L) ? L : [])].filter((n) => REPAIRS[n]); s.house = { hp: Number.isFinite(h.hp) ? h.hp : null, done: ids(h.done), half: ids(h.half), safe: h.safe || 0 }; return s; } catch (e) { return null; }
 }

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jon Hose: Survival</title>
-<meta name="claude:search" content="Jon Hose: Survival, a 3D third-person survival crafting game in the browser. One man with a water hose on an island gathers wood, scrap and rubber, builds barrels, planters and turrets, drinks to stay alive, holds out against raids at night, and fights bosses that open new districts. Cartoon look, played with keyboard and mouse or a gamepad.">
+<meta name="claude:search" content="Jon Hose: Survival, a 3D third-person survival crafting game in the browser. One man with a water hose, a leaking house and an unfinished garage gathers wood, scrap and rubber, builds barrels, planters and turrets, drinks to stay alive, holds out against raids at night, and fights bosses who open new districts and then move into the garage. Cartoon look, played with keyboard and mouse or a gamepad.">
 <link rel="icon" href="assets/p_jon0.jpg"><link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head><body data-s="load">
@@ -19,12 +19,13 @@
   <div id="inv"></div><div id="gains"></div><div id="say" role="status"></div><div id="prompt"></div>
 </div>
 <section id="load" class="scr"><h1>JON HOSE<b>SURVIVAL</b></h1><div class="bar"><i id="prog"></i></div><p id="err"></p></section>
-<section id="title" class="scr"><h1>JON HOSE<b>SURVIVAL</b></h1><p>One island. One hose. Drink it, grow with it, fight with it.</p><div class="row"><button class="btn" id="cont">Continue</button><button class="btn" id="new">New game</button></div><div class="keys"></div></section>
-<section id="craft" class="scr"><div class="panel"><header><div class="tabs"><button id="tabC">Craft</button><button id="tabS">Skills</button></div><span id="benchT"></span></header><div id="list" role="listbox" aria-label="Recipes"></div><div id="skl" role="listbox" aria-label="Skills" hidden></div><footer id="craftKeys"></footer></div></section>
+<section id="title" class="scr"><h1>JON HOSE<b>SURVIVAL</b></h1><p>One leaky house, half a garage and a hose. Fix the place, and keep it standing until morning.</p><div class="row"><button class="btn" id="cont">Continue</button><button class="btn" id="new">New game</button></div><div class="keys"></div></section>
+<section id="craft" class="scr"><div class="panel"><header><div class="tabs"><button id="tabC">Craft</button><button id="tabS">Skills</button><button id="tabH">Home</button></div><span id="benchT"></span></header><div id="list" role="listbox" aria-label="Recipes"></div><div id="skl" role="listbox" aria-label="Skills" hidden></div><div id="rep" role="listbox" aria-label="Repairs" hidden></div><footer id="craftKeys"></footer></div></section>
 <section id="pause" class="scr"><div class="panel"><h2>Paused</h2><div class="keys"></div>
   <label class="set">Music<input type="range" id="vMusic" min="0" max="1" step="0.05"></label><label class="set">Sound<input type="range" id="vSfx" min="0" max="1" step="0.05"></label><label class="set">Aim speed<input type="range" id="sens" min="0.3" max="2.5" step="0.1"></label>
   <label class="set">Invert vertical<input type="checkbox" id="invt"></label>
   <div class="row"><button class="btn" id="resume">Resume</button><button class="btn q" id="quit">Save and quit</button></div></div></section>
 <section id="dead" class="scr"><div class="panel"><h2 id="deadT">Out cold</h2><p id="deadP"></p><button class="btn" id="wake">Wake up</button></div></section>
+<section id="won" class="scr"><div class="panel"><h2>It’s finished</h2><p id="wonP"></p><button class="btn" id="onward">Keep living there</button></div></section>
 <script type="module" src="src/main.js"></script>
 </body></html>

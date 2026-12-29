@@ -12,6 +12,7 @@
     "test:slayer": "node test/slayer.js",
     "test:ass": "node test/assman.js",
     "test:night": "node test/night.js",
-    "test:level": "node test/level.js"
+    "test:level": "node test/level.js",
+    "test:home": "PART=1 node test/home.js && PART=2 node test/home.js && PART=3 node test/home.js"
   }
 }
