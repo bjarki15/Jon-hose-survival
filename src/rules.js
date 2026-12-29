@@ -1,9 +1,9 @@
 // The rules of the game, with nothing in here that needs a browser. Every number you might want to tune is in this file.
 
-export const MATS = { wood: 'Wood', scrap: 'Scrap', rubber: 'Rubber', sludge: 'Sludge', copper: 'Copper', stone: 'Stone', gold: 'Gold', iron: 'Iron', crystal: 'Crystal' };
+export const MATS = { wood: 'Wood', scrap: 'Scrap', rubber: 'Rubber', sludge: 'Sludge', copper: 'Copper', stone: 'Stone', gold: 'Gold', iron: 'Iron', crystal: 'Crystal', yarn: 'Yarn' };
 export const ITEMS = { ...MATS, melon: 'Melon' };
 /** Not shown until he has some, or the way to it is open. */
-export const HIDDEN = { copper: 'cloud', stone: 'slayer', gold: 'ass', iron: 'quake', crystal: 'crack' };
+export const HIDDEN = { copper: 'cloud', stone: 'slayer', gold: 'ass', iron: 'quake', crystal: 'crack', yarn: 'weave' };
 
 /** Seconds. A day starts at dawn; the night is the last part of it. */
 export const CLOCK = { day: 300, night: 150, dusk: 24 };
@@ -35,6 +35,8 @@ export const NODES = {
   ironvein: { item: 'iron', units: 5, hp: 280, r: 0.95, h: 1.3, back: 2, after: 'quake', name: 'Iron vein' },
   cell: { item: 'crystal', units: 5, hp: 330, r: 0.8, h: 1.6, back: 3, after: 'crack', name: 'Overgrown fuse box' },
   shard: { item: 'crystal', units: 5, hp: 320, r: 0.95, h: 1.5, back: 2, after: 'crack', name: 'Crystals' },
+  bobbin: { item: 'yarn', units: 5, hp: 380, r: 0.85, h: 1.7, back: 3, after: 'weave', name: 'Bobbins' },
+  skein: { item: 'yarn', units: 5, hp: 370, r: 0.95, h: 1.7, back: 2, after: 'weave', name: 'Giant ball of yarn' },
 };
 
 /** What each boss leaves in Jon's hose, and what it cuts from then on. */
@@ -44,6 +46,7 @@ export const TIPS = {
   ass: { name: 'his golden plunger', cuts: 'gold', say: 'The throne is yours. So is the golden plunger. Your hose cuts gold now.' },
   quake: { name: 'the steel toe of his boot', cuts: 'iron', say: 'The ground has forgotten him. The steel toe of his boot is in your nozzle, and your hose cuts iron now.' },
   crack: { name: 'his left knuckle', cuts: 'crystal', say: 'He came apart at last. His left knuckle is in your nozzle, it’s still humming, and your hose cuts crystal now.' },
+  weave: { name: 'his needle', cuts: 'yarn', say: 'The bit is over. His needle is in your nozzle, and your hose cuts yarn now. The island turns out to be full of it.' },
 };
 export const cuts = (kind, beaten) => !NODES[kind].after || beaten.has(NODES[kind].after);
 
@@ -68,17 +71,19 @@ export const RECIPES = {
   pile: { name: 'Pile driver', cost: { iron: 6, stone: 10, copper: 4 }, bench: 1, place: 1, fireproof: 1, after: 'quake', hp: 460, r: 0.8, h: 2.9, does: 'Drops a ton of iron whenever somebody comes near it. They all feel that. Fill it with your hose.' },
   rod: { name: 'Lightning rod', cost: { iron: 10, copper: 12, gold: 4 }, bench: 1, up: 1, max: 1, key: 'crack', after: 'quake', r: 0.5, h: 4.6, does: 'The key to the fifth portal. Behind it is The Crackler, who has never once run into the ground.' },
   coil: { name: 'Bug zapper', cost: { crystal: 5, iron: 6, copper: 8 }, bench: 1, place: 1, fireproof: 1, after: 'crack', hp: 380, r: 0.7, h: 2.7, does: 'Lightning for whoever comes near, and it jumps on to three more. They’re the bugs. Fill it with your hose.' },
+  screen: { name: 'Big screen', cost: { crystal: 8, iron: 8, wood: 10 }, bench: 1, up: 1, max: 1, key: 'weave', after: 'crack', box: [1.7, 0.4], r: 1.75, h: 2.6, does: 'The key to the last portal. The Memeweaver has never looked away from one.' },
+  dummy: { name: 'Decoy Jon', cost: { yarn: 5, wood: 6 }, bench: 1, place: 1, after: 'weave', hp: 720, r: 0.5, h: 1.9, does: 'Whoever comes ashore near him goes for him first. He’s better at taking it than you are.' },
 };
 /** What makes Jon himself stronger, one rank at a time, at the workbench. Each rank has its own price, and most of the later ones wait for a boss, because they take what only he lets you mine. by: what each rank adds. */
 export const UPGRADES = {
-  nozzle: { name: 'Nozzle', by: 0.3, does: '+30% damage, on enemies and on everything you break.', ranks: [{ cost: { scrap: 10, sludge: 6 } }, { after: 'cloud', cost: { copper: 8, scrap: 8 } }, { after: 'slayer', cost: { stone: 10, copper: 8 } }, { after: 'ass', cost: { gold: 6, copper: 8, sludge: 10 } }, { after: 'quake', cost: { iron: 8, gold: 4 } }, { after: 'crack', cost: { crystal: 7, iron: 8 } }] },
-  tank: { name: 'Bigger tank', by: 40, does: '+40 water on your back.', ranks: [{ cost: { scrap: 8, rubber: 8, sludge: 2 } }, { after: 'cloud', cost: { copper: 6, rubber: 8 } }, { after: 'slayer', cost: { stone: 8, copper: 6, rubber: 6 } }, { after: 'ass', cost: { gold: 5, rubber: 10 } }, { after: 'quake', cost: { iron: 6, rubber: 12 } }, { after: 'crack', cost: { crystal: 6, rubber: 14 } }] },
-  vest: { name: 'Life vest', by: 25, does: '+25 health.', ranks: [{ cost: { rubber: 6, sludge: 8 } }, { after: 'cloud', cost: { copper: 6, rubber: 8 } }, { after: 'slayer', cost: { stone: 8, rubber: 8, sludge: 8 } }, { after: 'ass', cost: { gold: 5, stone: 8, rubber: 8 } }, { after: 'quake', cost: { iron: 8, rubber: 10 } }, { after: 'crack', cost: { crystal: 7, iron: 6 } }] },
-  boots: { name: 'Rubber boots', by: 0.07, does: 'You run 7% faster.', ranks: [{ cost: { rubber: 8, scrap: 4 } }, { after: 'cloud', cost: { copper: 5, rubber: 8 } }, { after: 'ass', cost: { gold: 4, rubber: 10 } }, { after: 'quake', cost: { iron: 5, rubber: 12 } }] },
+  nozzle: { name: 'Nozzle', by: 0.3, does: '+30% damage, on enemies and on everything you break.', ranks: [{ cost: { scrap: 10, sludge: 6 } }, { after: 'cloud', cost: { copper: 8, scrap: 8 } }, { after: 'slayer', cost: { stone: 10, copper: 8 } }, { after: 'ass', cost: { gold: 6, copper: 8, sludge: 10 } }, { after: 'quake', cost: { iron: 8, gold: 4 } }, { after: 'crack', cost: { crystal: 7, iron: 8 } }, { after: 'weave', cost: { yarn: 8, crystal: 6 } }] },
+  tank: { name: 'Bigger tank', by: 40, does: '+40 water on your back.', ranks: [{ cost: { scrap: 8, rubber: 8, sludge: 2 } }, { after: 'cloud', cost: { copper: 6, rubber: 8 } }, { after: 'slayer', cost: { stone: 8, copper: 6, rubber: 6 } }, { after: 'ass', cost: { gold: 5, rubber: 10 } }, { after: 'quake', cost: { iron: 6, rubber: 12 } }, { after: 'crack', cost: { crystal: 6, rubber: 14 } }, { after: 'weave', cost: { yarn: 6, rubber: 16 } }] },
+  vest: { name: 'Life vest', by: 25, does: '+25 health.', ranks: [{ cost: { rubber: 6, sludge: 8 } }, { after: 'cloud', cost: { copper: 6, rubber: 8 } }, { after: 'slayer', cost: { stone: 8, rubber: 8, sludge: 8 } }, { after: 'ass', cost: { gold: 5, stone: 8, rubber: 8 } }, { after: 'quake', cost: { iron: 8, rubber: 10 } }, { after: 'crack', cost: { crystal: 7, iron: 6 } }, { after: 'weave', cost: { yarn: 9, iron: 6 } }] },
+  boots: { name: 'Rubber boots', by: 0.07, does: 'You run 7% faster.', ranks: [{ cost: { rubber: 8, scrap: 4 } }, { after: 'cloud', cost: { copper: 5, rubber: 8 } }, { after: 'ass', cost: { gold: 4, rubber: 10 } }, { after: 'quake', cost: { iron: 5, rubber: 12 } }, { after: 'weave', cost: { yarn: 6, rubber: 12 } }] },
   grip: { name: 'Pistol grip', by: 0.14, does: 'Spraying takes 14% less water.', ranks: [{ cost: { scrap: 8, rubber: 4 } }, { after: 'cloud', cost: { copper: 6, sludge: 6 } }, { after: 'slayer', cost: { stone: 8, copper: 4 } }, { after: 'quake', cost: { iron: 6, copper: 8 } }] },
   dew: { name: 'Dew collector', by: 1.5, does: 'Your tank fills itself: +1.5 water a second, wherever you are.', ranks: [{ cost: { wood: 6, rubber: 4, sludge: 4 } }, { cost: { wood: 10, rubber: 6, sludge: 6 } }, { cost: { wood: 14, rubber: 8, sludge: 10 } }] },
   flask: { name: 'Hip flask', by: 0.2, does: 'You get thirsty 20% slower. It’s water.', ranks: [{ cost: { scrap: 4, sludge: 6 } }, { after: 'cloud', cost: { copper: 6 } }, { after: 'ass', cost: { gold: 4 } }] },
-  kit: { name: 'First aid tin', by: 0.6, does: 'Your wounds close 60% faster, as long as you’re not thirsty.', ranks: [{ cost: { scrap: 6, sludge: 8 } }, { after: 'cloud', cost: { copper: 5, sludge: 8 } }, { after: 'slayer', cost: { stone: 8, sludge: 10 } }] },
+  kit: { name: 'First aid tin', by: 0.6, does: 'Your wounds close 60% faster, as long as you’re not thirsty.', ranks: [{ cost: { scrap: 6, sludge: 8 } }, { after: 'cloud', cost: { copper: 5, sludge: 8 } }, { after: 'slayer', cost: { stone: 8, sludge: 10 } }, { after: 'weave', cost: { yarn: 5, sludge: 12 } }] },
   belt: { name: 'Tool belt', by: 0.25, does: 'The house, and everything you build, holds 25% longer.', ranks: [{ cost: { wood: 14, scrap: 6 } }, { after: 'cloud', cost: { copper: 8, wood: 12 } }, { after: 'slayer', cost: { stone: 12, wood: 12 } }, { after: 'quake', cost: { iron: 8, wood: 18 } }] },
   magnet: { name: 'Magnet', by: 0.15, reach: 1.6, does: 'Things come to you from further off, and 15% of the time there’s one more.', ranks: [{ after: 'cloud', cost: { copper: 6, scrap: 8 } }, { after: 'slayer', cost: { copper: 6, stone: 8 } }, { after: 'ass', cost: { gold: 4, copper: 6 } }, { after: 'crack', cost: { crystal: 5, iron: 6 } }] },
   filter: { name: 'Sea filter', by: 1, does: 'Stand in the sea to fill your tank.', ranks: [{ after: 'cloud', cost: { copper: 8, rubber: 4, sludge: 4 } }] },
@@ -89,6 +94,7 @@ export const UPGRADES = {
   stomp: { name: 'Golden landing', by: 40, does: 'Come down from high up and everybody round you goes up instead. +40 damage.', ranks: [{ after: 'ass', cost: { gold: 6, stone: 8, rubber: 6 } }, { after: 'ass', cost: { gold: 10, stone: 10 } }] },
   hammer: { name: 'Water hammer', by: 30, reach: 5.5, does: 'Every blast shakes the ground: +30 damage to everybody round you, wherever you aim.', ranks: [{ after: 'quake', cost: { iron: 8, stone: 10 } }, { after: 'quake', cost: { iron: 14, gold: 4 } }] },
   storm: { name: 'A cloud of your own', by: 55, cd: 4.5, reach: 14, does: 'It follows you about and strikes whoever is closest, every few seconds: +55 damage. It doesn’t do requests.', ranks: [{ after: 'crack', cost: { crystal: 9, iron: 6 } }, { after: 'crack', cost: { crystal: 14, gold: 6 } }] },
+  twin: { name: 'Double nozzle', by: 0.35, reach: 15, does: 'A second jet that finds somebody on its own while you spray, with 35% of the force. No extra water. Don’t ask.', ranks: [{ after: 'weave', cost: { yarn: 10, crystal: 6 } }, { after: 'weave', cost: { yarn: 14, iron: 8, gold: 6 } }] },
 };
 /** The next rank of an upgrade: its price and whom it waits for. Null when he has them all. */
 export const nextRank = (id, ups) => UPGRADES[id].ranks[ups[id] || 0] || null;
@@ -125,6 +131,12 @@ export const FOES = {
   gasbag: { hp: 95, speed: 3.4, dmg: 7, r: 0.55, h: 1.3, mass: 0.8, day: 5, w: 0.35, sludge: 2, after: 'ass' },
   digger: { hp: 270, speed: 4.4, dmg: 20, r: 0.55, h: 1.6, mass: 2.2, day: 7, w: 0.35, sludge: 3, scrap: 1, after: 'quake' }, // comes most of the way under the ground
   spark: { hp: 230, speed: 5.6, dmg: 13, r: 0.42, h: 1.2, mass: 1.1, day: 9, w: 0.4, sludge: 2, scrap: 1, after: 'crack', sip: 26, reach: 7, burst: 90 }, // sip: water he takes out of whatever he hits. burst: what he does to those round him when he's soaked
+  stalker: { hp: 290, speed: 5, dmg: 19, r: 0.44, h: 1.8, mass: 1.3, day: 11, w: 0.4, sludge: 3, scrap: 1, after: 'weave', blink: 7.5, every: [2.6, 4.2], wet: 0.3 }, // blink: how far he jumps, through anything. every: seconds between two of those. wet: soaked more than this, he can't
+  /* The Memeweaver's puppets: Jon's own flatmates, on strings */
+  on_slayer: { glb: 'slayer', size: 1.12, hp: 900, speed: 4.6, dmg: 15, r: 0.55, h: 2, mass: 3, day: 1e9, w: 0, sludge: 0 },
+  on_ass: { glb: 'assman', size: 1.12, hp: 850, speed: 5, dmg: 19, r: 0.55, h: 2, mass: 3, day: 1e9, w: 0, sludge: 0 },
+  on_quake: { glb: 'quake', size: 1.2, hp: 1050, speed: 4, dmg: 18, r: 0.65, h: 2.2, mass: 3.4, day: 1e9, w: 0, sludge: 0 },
+  on_crack: { glb: 'crackler', size: 1.12, hp: 900, speed: 5, dmg: 15, r: 0.5, h: 2, mass: 3, day: 1e9, w: 0, sludge: 0 },
   bidet: { hp: 190, speed: 0, dmg: 6, r: 0.62, h: 1.35, mass: 9, day: 1e9, w: 0, sludge: 3 }, // never in a raid: it can't walk
   /* the small bosses: who they are is in MINIS */
   jonus: { hp: 250, speed: 8.2, dmg: 0, r: 0.42, h: 0.95, mass: 1.4, day: 1e9, w: 0, sludge: 1 },
@@ -151,11 +163,11 @@ export const MINIS = {
 export const nextMini = (beaten, met, l) => l < NIGHT.minis ? null : Object.keys(MINIS).filter((k) => !MINIS[k].after || beaten.has(MINIS[k].after)).reduce((a, k) => (a === null || (met[k]?.[0] || 0) < (met[a]?.[0] || 0) ? k : a), null);
 /** How bad tonight is. The bosses he has beaten decide that, not the calendar: each of them counts for two. The nights since the last one add a little, most of it before the first boss, and then nothing more, so whoever takes his time is not punished for it. */
 export const danger = (beaten, nights) => 1 + 2 * beaten + (beaten ? [0, 0.5, 1, 1] : [0, 1, 1.5, 2])[Math.max(0, Math.min(3, nights - 1))];
-/** What they come for; `l` is `danger`. drink: how many of those who can go for the water in the middle; the rest go for what's built. scouts: the same, for the stragglers of the day, from day 2. see: how close Jon has to be before any other raider bothers with him. rush: how much faster they go when they know what they want. last: seconds before dawn that the last wave comes; the way from the beach to the house takes them twenty-five of those. */
-export const NIGHT = { alive: 20, count: (l, mates = 0) => Math.round(1 + 10 * l ** 0.7 + mates * (3 + l * 0.5)), /* word gets around: more of them come when there is somebody to come for */ /* they come in waves, all at once */ waves: (l) => Math.min(5, 2 + Math.floor(l / 2)), /* from when on they come from two sides at a time */ sides: 3, /* and they can take a little more */ tough: (l) => 1 + Math.min(1.5, (l - 1) * 0.12), /* and the big ones become more common */ big: 0.35, /* how many of them are after Jon himself */ hunt: (l) => (l < 2 ? 0 : Math.min(0.4, 0.1 + l * 0.05)), drink: 0.5, scouts: 0.35, see: 4.5, rush: 1.2, last: 66, /* how bad it has to be before the small bosses come, and how big a part of the others stays at home when one does */ minis: 2, room: 0.35 };
+/** What they come for; `l` is `danger`. drink: how many of those who can go for the water in the middle; the rest go for what's built. scouts: the same, for the stragglers of the day, from day 2. see: how close Jon has to be before any other raider bothers with him. lure: how close the decoy has to be. rush: how much faster they go when they know what they want. last: seconds before dawn that the last wave comes; the way from the beach to the house takes them twenty-five of those. */
+export const NIGHT = { alive: 20, count: (l, mates = 0) => Math.round(1 + 10 * l ** 0.7 + mates * (3 + l * 0.5)), /* word gets around: more of them come when there is somebody to come for */ /* they come in waves, all at once */ waves: (l) => Math.min(5, 2 + Math.floor(l / 2)), /* from when on they come from two sides at a time */ sides: 3, /* and they can take a little more */ tough: (l) => 1 + Math.min(1.5, (l - 1) * 0.12), /* and the big ones become more common */ big: 0.35, /* how many of them are after Jon himself */ hunt: (l) => (l < 2 ? 0 : Math.min(0.4, 0.1 + l * 0.05)), drink: 0.5, scouts: 0.35, see: 4.5, lure: 21, rush: 1.2, last: 66, /* how bad it has to be before the small bosses come, and how big a part of the others stays at home when one does */ minis: 2, room: 0.35 };
 
-/** Jon's house. hp, and more for every repair. patch: what mending the damage takes and gives. stone: how much less it feels once the walls are stone. eaves: health per second and reach, once the pipes point the right way. bath: health per second at the tub. sting: what hitting the shutters does to whoever does it. glare: how far the lights shine, and how fast whoever walks into them still is. wake: health you wake up with, before and after the roof. left: how much of it still stands after they have wrecked it. */
-export const HOUSE = { hp: 900, more: 150, patch: { cost: { wood: 3 }, gives: 0.25 }, stone: 0.7, eaves: { dps: 7, reach: 2.8 }, bath: 4, wake: [60, 90], left: 0.4, near: 4, sting: 34, glare: { reach: 9, slow: 0.7 } };
+/** Jon's house. hp, and more for every repair. patch: what mending the damage takes and gives. stone: how much less it feels once the walls are stone. eaves: health per second and reach, once the pipes point the right way. bath: health per second at the tub. sting: what hitting the shutters does to whoever does it. glare: how far the lights shine, and how fast whoever walks into them still is. wake: health you wake up with, before and after the roof; with curtains it's all of it. sofa: health per second for whoever lives in the garage, whatever else is going on. left: how much of it still stands after they have wrecked it. */
+export const HOUSE = { hp: 900, more: 150, patch: { cost: { wood: 3 }, gives: 0.25 }, stone: 0.7, eaves: { dps: 7, reach: 2.8 }, bath: 4, wake: [60, 90], left: 0.4, near: 4, sting: 34, glare: { reach: 9, slow: 0.7 }, sofa: 8 };
 /** What has to be done to it, in the order it's listed. part: house or garage. needs: what has to be there first. after: the boss it has to wait for. */
 export const REPAIRS = {
   roof: { part: 'house', name: 'Patch the roof', cost: { wood: 14, rubber: 4 }, does: 'Dry beds. You wake up with more health.' },
@@ -171,8 +183,10 @@ export const REPAIRS = {
   bunks: { part: 'garage', name: 'Garage: proper beds', cost: { iron: 8, wood: 14, rubber: 6 }, after: 'quake', needs: 'lid', does: 'No more mattresses on the floor. Whoever lives in there takes 30% more.' },
   power: { part: 'house', name: 'Proper wiring', cost: { crystal: 6, iron: 6, copper: 8 }, after: 'crack', needs: 'windows', does: 'Floodlights on every corner. Whoever comes near the house is 30% slower.' },
   gen: { part: 'garage', name: 'Garage: a generator', cost: { crystal: 5, iron: 8, copper: 6 }, after: 'crack', needs: 'lid', does: 'Hot coffee at all hours. Whoever lives in there strikes 25% more often.' },
+  curtains: { part: 'house', name: 'Curtains, and a doormat', cost: { yarn: 8, gold: 2 }, after: 'weave', needs: 'windows', does: 'Now it’s a home. You wake up with all of your health.' },
+  sofa: { part: 'garage', name: 'Garage: a sofa and a television', cost: { yarn: 8, crystal: 3, wood: 10 }, after: 'weave', needs: 'block', does: 'The television hangs behind the sofa. Nobody has mentioned it. Whoever lives in there gets better all the time, fights included.' },
 };
-export const BOSS = { cloud: 'The Cloud', slayer: 'The Slayer', ass: 'Ass Man', quake: 'The Quakewalker', crack: 'The Crackler' };
+export const BOSS = { cloud: 'The Cloud', slayer: 'The Slayer', ass: 'Ass Man', quake: 'The Quakewalker', crack: 'The Crackler', weave: 'The Memeweaver' };
 /** Redoing something they broke costs half. */
 export const repairCost = (id, half = []) => Object.fromEntries(Object.entries(REPAIRS[id].cost).map(([k, n]) => [k, half.includes(id) ? Math.ceil(n / 2) : n]));
 /** Why this can't be done right now, or null when it can. */
@@ -189,6 +203,7 @@ export const MATES = {
   ass: { name: 'Ass Man', hp: 380, rest: 16, range: 32, hip: 28, clap: 14, cd: 2.4 },
   quake: { name: 'The Quakewalker', hp: 560, rest: 18, range: 26, stomp: 34, fault: 26, cd: 2.8 },
   crack: { name: 'The Crackler', hp: 500, rest: 17, range: 30, zap: 24, clap: 22, cd: 2.5 },
+  weave: { name: 'The Memeweaver', hp: 460, rest: 17, range: 30, tie: 17, stab: 34, cd: 2.7 },
 };
 
 /** The Cloud. drain: water per second it takes out of the hydrants round it while it is up. home: how far from the middle of its place it goes; the same for the others. */
@@ -201,6 +216,8 @@ export const ASS = { hp: 3600, shut: 0.5, open: 1.6, head: 1.5, bowl: 230, leak:
 export const QUAKE = { hp: 6200, shut: 0.55, open: 1.6, head: 1.4, phase: [0.68, 0.36], back: 200, stoned: 3.8, prints: 26, clean: 5, forgot: 5.5, recall: 2.8, wash: 0.16, stomp: 20, wave: 13, boulder: 20, leap: 25, fault: 16, spire: 12, rage: 18, trail: 9, built: 130, home: 26 };
 /** The Crackler. live: how much of what gets through is left while he's charged, and feedback: what comes back up the stream. wet: how much each splash adds to a wet patch, deep: how wet it has to be before he runs into the ground there, dry: how much of it goes per second. earthed, again: how long he lies there, and seconds before it can happen again. coil: how high up he sits. drained: how long he's down after the walls. */
 export const CRACK = { hp: 8000, shut: 0.6, open: 1.6, head: 1.4, live: 0.5, feedback: 8, phase: [0.7, 0.38], coil: 7.3, wet: 0.07, deep: 0.45, dry: 0.04, earthed: 5, again: 9, drained: 5, neck: 25, knuckle: 16, dash: 21, beam: 11, back: 26, wall: 19, orb: 12, built: 130, home: 26 };
+/** The Memeweaver. hand: what each of his hands can take before it goes limp; stuck: how much more of it gets through while it's wedged in the floor; through: how much of that he feels himself. guard: what gets through to his face while he has a hand to hold up. slump: how long he lies there, limp: how long the hand does. friend: how much of him each freed flatmate takes. fake: how much he has left when he pretends that he hasn't. feed: what the bottom of the feed does. scroll: how fast the floor goes. wait: seconds between what a puppet does. */
+export const WEAVE = { hp: 14000, hand: 1150, stuck: 1.6, through: 0.3, guard: 0.06, open: 1.5, head: 1.3, phase: [0.68, 0.38], fake: 0.2, slump: 6.2, limp: 7.6, friend: 0.05, slam: 32, sweep: 28, clap: 36, caption: 27, stitch: 19, feed: 28, wave: 17, scroll: 4.8, wait: [1.6, 2.6], built: 130, home: 30 };
 export const FIRE = { r: 1.6, life: 9, jon: 9, built: 7 }; // damage per second
 
 /** What Beggó has on the truck. cost and gives: materials. a: how many a day; one: he only has the one. after: not before that boss is beaten. Everything has to cost something real, or everybody buys everything. Change this table as you like: only the ones without `gives` do something of their own, in `src/beggo.js`. */
@@ -220,10 +237,11 @@ export const STOCK = {
   gold: { name: 'Gold teeth', cost: { copper: 8, stone: 8 }, gives: { gold: 2 }, a: 2, after: 'ass', does: 'Two. He’s smiling with his mouth closed today.' },
   iron: { name: 'Half a railing', cost: { gold: 2, copper: 4 }, gives: { iron: 3 }, a: 2, after: 'quake', does: 'Don’t lean on anything on your way home.' },
   crystal: { name: 'A chandelier', cost: { iron: 4, gold: 2 }, gives: { crystal: 3 }, a: 2, after: 'crack', does: 'It was still lit when he took it.' },
+  yarn: { name: 'Somebody’s sweater', cost: { crystal: 2, copper: 6 }, gives: { yarn: 3 }, a: 2, after: 'weave', does: 'Still warm. Pull the thread and don’t look at the label.' },
 };
 export const SHOP = { brolly: 0.5, duck: 0.6, sign: 0.86, throw: { cd: 5, dmg: 110, r: 3.4, range: 30 } };
 /** What is in a crate, and how likely. Better things turn up once he has better suppliers. */
-export const CRATE = [{ w: 3, gives: { wood: 14 } }, { w: 3, gives: { rubber: 9 } }, { w: 3, gives: { sludge: 9, melon: 1 } }, { w: 2, gives: { scrap: 18 } }, { w: 1, gives: { scrap: 1 } }, { w: 4, after: 'cloud', gives: { copper: 6 } }, { w: 4, after: 'slayer', gives: { stone: 8 } }, { w: 3, after: 'ass', gives: { gold: 4 } }, { w: 4, after: 'quake', gives: { iron: 6 } }, { w: 4, after: 'crack', gives: { crystal: 5 } }];
+export const CRATE = [{ w: 3, gives: { wood: 14 } }, { w: 3, gives: { rubber: 9 } }, { w: 3, gives: { sludge: 9, melon: 1 } }, { w: 2, gives: { scrap: 18 } }, { w: 1, gives: { scrap: 1 } }, { w: 4, after: 'cloud', gives: { copper: 6 } }, { w: 4, after: 'slayer', gives: { stone: 8 } }, { w: 3, after: 'ass', gives: { gold: 4 } }, { w: 4, after: 'quake', gives: { iron: 6 } }, { w: 4, after: 'crack', gives: { crystal: 5 } }, { w: 4, after: 'weave', gives: { yarn: 5 } }];
 export const crate = (beaten, x) => { const L = CRATE.filter((c) => !c.after || beaten.has(c.after)); x *= L.reduce((a, c) => a + c.w, 0); for (const c of L) if ((x -= c.w) <= 0) return c.gives; return L[0].gives; };
 /** Why he won't sell it, or null when he will. sold: how many of each today. own: what Jon has already. */
 export function refused(id, { sold = {}, own = {} }, inv, beaten) {
@@ -275,6 +293,11 @@ export const GOALS = [
   { id: 'crack', text: 'Throw the switch on the other side and beat The Crackler', gate: 'crack', in: 1 },
   { id: 'crystal', text: 'Your hose cuts crystal now. Find some: 4 crystal', need: ['crystal', 4], mine: 'crystal' },
   { id: 'power', text: 'Give the house proper wiring', home: 1 },
+  { id: 'screen', text: 'Make a big screen at the workbench' },
+  { id: 'open_weave', text: 'Take the screen to the last portal, out on the sandbar', gate: 'weave' },
+  { id: 'weave', text: 'Press “Skip ad” on the other side and beat The Memeweaver', gate: 'weave', in: 1 },
+  { id: 'yarn', text: 'Your hose cuts yarn now. Find a ball of it: 4 yarn', need: ['yarn', 4], mine: 'yarn' },
+  { id: 'curtains', text: 'Hang curtains. That’s what makes it a home', home: 1 },
   { id: 'home', text: 'Finish the house and the garage', home: 1 },
 ];
 

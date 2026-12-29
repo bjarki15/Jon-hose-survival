@@ -2,7 +2,7 @@
 // Neon and lamps are cheap local lights evaluated in every material, so the whole street reacts to them without real point lights.
 import * as THREE from 'three';
 export const NL = 16;
-export const lightU = { uPL: { value: Array.from({ length: NL }, () => new THREE.Vector4(0, -99, 0, 1)) }, uPC: { value: Array.from({ length: NL }, () => new THREE.Color(0, 0, 0)) }, uTime: { value: 0 }, uOff: { value: new THREE.Vector4(0, 0, 0, 0) }, uSwp: { value: new THREE.Vector4(999, 999, 999, 999) }, uShut: { value: 0 } }; /* uOff: how dead each quarter of the Grid is. uSwp: how far the light has got from its transformer */
+export const lightU = { uPL: { value: Array.from({ length: NL }, () => new THREE.Vector4(0, -99, 0, 1)) }, uPC: { value: Array.from({ length: NL }, () => new THREE.Color(0, 0, 0)) }, uTime: { value: 0 }, uOff: { value: new THREE.Vector4(0, 0, 0, 0) }, uSwp: { value: new THREE.Vector4(999, 999, 999, 999) }, uShut: { value: 0 }, uFeed: { value: 0 } }; /* uFeed: how far the floor of the Loom has scrolled. uOff: how dead each quarter of the Grid is. uSwp: how far the light has got from its transformer */
 export const lightGLSL = `uniform float uShut;uniform vec4 uOff,uSwp;float quart(vec4 v,vec3 w){return w.x>0.?(w.z>0.?v.x:v.y):(w.z>0.?v.z:v.w);}
 /* 1 with power, 0 without */float mains(vec3 w){if(uShut>0.&&abs(w.x-1.)<11.&&w.z>42.)return 1.-uShut;/* Beggo's, before he opens */float o=quart(uOff,w),s=quart(uSwp,w);if(o==0.&&s>900.)return 1.;return (1.-o)*smoothstep(s,s-3.,length(abs(w.xz)-21.));}
 uniform vec4 uPL[${NL}];uniform vec3 uPC[${NL}];

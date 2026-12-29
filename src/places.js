@@ -3,14 +3,14 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t)
 const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
 export const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z); let f = x - i, g = z - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return lerp(lerp(hash(i, j), hash(i + 1, j), f), lerp(hash(i, j + 1), hash(i + 1, j + 1), f), g); };
 
-/** The portals, in the order they are meant to be opened. r: how far its owner's taste has spread over the island. key: the recipe that opens it; without one it stays shut, because there is nothing behind it yet. */
+/** The portals, in the order they are meant to be opened. r: how far its owner's taste has spread over the island. key: the recipe that opens it. */
 export const PORTALS = [
   { id: 'cloud', n: 1, x: -16, z: 66, r: 20, name: 'The Cloud', key: 'mast', col: '#58d0ff' },
   { id: 'slayer', n: 2, x: 92, z: -8, r: 27, name: 'The Slayer', key: 'table', col: '#ff8a3c' },
   { id: 'ass', n: 3, x: 76, z: 88, r: 25, name: 'Ass Man', key: 'throne', col: '#ffd24a' },
   { id: 'quake', n: 4, x: -108, z: -46, r: 29, name: 'The Quakewalker', key: 'drum', col: '#ff9d57' },
   { id: 'crack', n: 5, x: 54, z: -98, r: 26, name: 'The Crackler', key: 'rod', col: '#8fb2ff' },
-  { id: 'weave', n: 6, x: -158, z: 112, r: 24, name: 'The Memeweaver', col: '#d59bff' },
+  { id: 'weave', n: 6, x: -158, z: 112, r: 24, name: 'The Memeweaver', key: 'screen', col: '#d59bff' },
 ];
 /** What is behind them, far enough out at sea that nobody sees one from another. who: the first of these lives there, the others drop in; later: once the boss is beaten. light: how much daylight there is, whatever the time. sky: the colour above and at the horizon. */
 export const REALMS = {
@@ -19,6 +19,7 @@ export const REALMS = {
   ass: { id: 'ass', name: 'Cloudline', x: 0, z: -540, r: 38, top: 9, who: ['bidet', 'gasbag', 'gasbag', 'mook'], light: 1, sky: ['#2f7fdc', '#a6ccee'] },
   quake: { id: 'quake', name: 'Rubble Row', x: -540, z: 0, r: 44, top: 1.7, who: ['rubbler', 'charger', 'mook'], later: ['digger', 'rubbler', 'charger', 'mook'], light: 0.42, sky: ['#4a3238', '#d08a52'] },
   crack: { id: 'crack', name: 'The Grid', x: 540, z: 540, r: 44, top: 1.7, who: ['pyro', 'rubbler', 'mook'], later: ['spark', 'digger', 'pyro', 'mook'], light: 0.12, sky: ['#070b22', '#38489c'] },
+  weave: { id: 'weave', name: 'The Loom', x: 540, z: -540, r: 44, top: 1.7, who: ['toad', 'pyro', 'mook'], later: ['stalker', 'spark', 'digger', 'mook'], light: 0.2, sky: ['#160a2c', '#7a3c9e'] },
 };
 /** Holy water in the middle, ten hydrants round the island. */ export const SPRINGS = [[0, 0, 'holy'], ...[[38, -34], [-46, -14], [-38, 38], [36, 42], [-14, -58], [118, 40], [-92, 26], [-52, -112], [22, 118], [112, -58]].map((p) => [...p, 'hydrant'])];
 /** Where Jon lives: the middle of the house and garage together, and the yard, half as wide and deep. */ export const HOME = { x: 0, z: -21, y: 1.32, w: 10.4, d: 6.4 };

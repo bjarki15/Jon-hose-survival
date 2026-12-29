@@ -1,8 +1,8 @@
 // Who lives in the garage. Everybody but The Cloud moves in once they're beaten: a mattress by day, a fight by night. They look and move like the bosses they were, with fewer tricks and a different idea of who to hit.
-import { G, V, clamp, damp, rnd, angDiff } from './util.js'; import { MATES } from './rules.js'; import { Slayer } from './slayer.js'; import { AssMan } from './assman.js'; import { Quake, erupt } from './quake.js'; import { Crackler } from './crackler.js'; import { bolt } from './big.js'; import { mesh } from './pool.js'; import { HOME } from './places.js'; import { play } from './audio.js';
+import { G, V, clamp, damp, rnd, angDiff } from './util.js'; import { HOUSE, MATES } from './rules.js'; import { Slayer } from './slayer.js'; import { AssMan } from './assman.js'; import { Quake, erupt } from './quake.js'; import { Crackler } from './crackler.js'; import { Weaver, needle } from './weaver.js'; import { flick } from './cord.js'; import { bolt } from './big.js'; import { mesh } from './pool.js'; import { HOME } from './places.js'; import { play } from './audio.js';
 const t1 = V(), X0 = HOME.x, Z0 = HOME.z;
 /** by day, and by night when there's nobody to hit. dir: which way he looks. */
-const SPOT = { slayer: { bed: [4.7, 0.6, 0.3], post: [6.5, 9] }, ass: { bed: [2.3, 0.5, 0], post: [-5, 9] }, quake: { bed: [7.35, 1.5, -1.571], post: [9.6, 7.5] }, crack: { bed: [3.9, -3, 0.2], post: [0.8, 10] } };
+const SPOT = { slayer: { bed: [4.7, 0.6, 0.3], post: [6.5, 9] }, ass: { bed: [2.3, 0.5, 0], post: [-5, 9] }, quake: { bed: [7.35, 1.5, -1.571], post: [9.6, 7.5] }, crack: { bed: [3.9, -3, 0.2], post: [0.8, 10] }, weave: { bed: [5.6, 2.3, 0.1], post: [-9.6, 7.4] } };
 const SAYS = {
   slayer: { in: '“Nice slab. I’ll take the left side.”', out: '“Give me a minute. That one was wearing a boot.”', back: '“Rack them up again.”', talk: [
     [() => !G.house.has('lid'), '“I’ve slept under worse. No, I haven’t.”'], [() => G.house.has('lid') && !G.house.has('block'), '“A roof with no walls. That’s a bus stop.”'], [() => G.house.has('door'), '“It goes up. It goes down. I’ve been at it for an hour.”'], [() => !G.house.has('roof'), '“Your roof leaks. I like it. It’s the only thing that ever put me out.”'],
@@ -16,6 +16,9 @@ const SAYS = {
   crack: { in: '“I brought my own chair. It’s for my back.”', out: '“Something popped. Something good.”', back: '“Ahh. There it is.”', talk: [
     [() => !G.house.has('power'), '“I’ve seen your wiring. I’d like to be buried in it.”'], [() => G.house.has('power'), '“Good light. I can see all of my joints.”'], [() => !G.house.has('gen'), '“Get a generator. I’m not a generator. Stop plugging things in.”'],
     [() => 1, '“You sleep on your side. I can hear it.”'], [() => 1, '“Do you want me to do your neck? You’d only need it once.”'], [() => 1, '“That wasn’t thunder. That was my hip.”'], [() => 1, '“Water and electricity. They said it would never work.”'], [() => G.mates.length > 2, '“The big one lets me walk on his back. We both cried.”']] },
+  weave: { in: '“I’ll be off my phone in a minute.” He said that yesterday.', out: '“That’s going to be a reaction image.”', back: '“I’ve seen the replies. I’m fine.”', talk: [
+    [() => !G.house.has('curtains'), '“Bare windows. Do you want to be in the background of something?”'], [() => G.house.has('curtains'), '“Nice curtains. I knitted them. You only cut the yarn.”'], [() => G.house.has('sofa'), '“The television is behind the sofa. I’ve told no one. I’m filming it.”'], [() => !G.house.has('sofa'), '“Five of us and one chair. That’s not a home, that’s a waiting room.”'],
+    [() => 1, '“I’m knitting you a sweater. It says JAN. Don’t make it weird.”'], [() => 1, '“No hard feelings about the strings. They all signed something.”'], [() => 1, '“I’ve been here for a week and I’ve only posted about it nine times.”'], [() => 1, '“You’ve got a good face for a thumbnail. Look more surprised.”']] },
 };
 /** Hits one of them without making it Jon's fault: they go after whoever hurt them, and that wasn't him. */
 export const smack = (e, ...a) => { const was = e.angry; e.hurt(...a); e.angry = was; };
@@ -45,7 +48,7 @@ const flatmate = (Boss, id) => class extends Boss {
   /** Everybody round here gets it. */
   round(x, z, r, d, kb, up) { let n = 0; for (const q of [...G.enemies]) { const a = q.pos.x - x, b = q.pos.z - z, l = Math.hypot(a, b) || 1; if (!q.dead && !q.under && l < r + q.r && Math.abs(q.pos.y - this.pos.y) < 3) { n++; smack(q, d * this.punch, a / l, b / l, kb / q.d.mass, up); } } return n; }
   /** What happens to both, whatever they're doing. True while he's having a rest. */
-  live(dt) { this.t += dt; this.cd -= dt * (G.house.has('gen') ? 1.25 : 1); this.flash = Math.max(0, this.flash - dt * 3); this.fight = Math.max(0, this.fight - dt); if (this.out) { this.out -= dt; if (this.out <= 0) { this.out = 0; this.hp = this.full; this.set('idle'); this.speak(SAYS[id].back); } return true; } if (!this.foe && !G.now().night) { this.hp = Math.min(this.full, this.hp + dt * 12); G.house.hp = Math.min(G.house.maxHp, G.house.hp + dt * 1.2); /* they patch things up when nobody is looking */ } return false; }
+  live(dt) { this.t += dt; this.cd -= dt * (G.house.has('gen') ? 1.25 : 1); this.flash = Math.max(0, this.flash - dt * 3); this.fight = Math.max(0, this.fight - dt); if (this.out) { this.out -= dt; if (this.out <= 0) { this.out = 0; this.hp = this.full; this.set('idle'); this.speak(SAYS[id].back); } return true; } if (G.house.has('sofa')) this.hp = Math.min(this.full, this.hp + dt * HOUSE.sofa); if (!this.foe && !G.now().night) { this.hp = Math.min(this.full, this.hp + dt * 12); G.house.hp = Math.min(G.house.maxHp, G.house.hp + dt * 1.2); /* they patch things up when nobody is looking */ } return false; }
 };
 
 class SlayerMate extends flatmate(Slayer, 'slayer') {
@@ -117,7 +120,30 @@ class CrackMate extends flatmate(Crackler, 'crack') {
     this.lit = damp(this.lit, want, want ? 9 : 5, dt); if (this.state !== 'nap') this.amble(dt, mx, mz, sp); p.y = damp(p.y, G.world.floor(p.x, p.z, p.y + (this.state === 'nap' ? 0.1 : 0.4)), 18, dt); this.yaw += clamp(angDiff(this.yaw, to), -turn * dt, turn * dt); this.draw(dt, to, Math.hypot(this.vel.x, this.vel.z));
   }
 }
-const KIND = { slayer: SlayerMate, ass: AssMate, quake: QuakeMate, crack: CrackMate };
+/** Off the big screen he's the size of anybody else. By day he knits; by night he does it to other people. */
+class WeaveMate extends flatmate(Weaver, 'weave') {
+  rest = 'down';
+  constructor() { super(); this.S = 1.05; this.state = 'nap'; this.r = 0.5; this.h = 2; this.nd = [needle(), needle()]; for (const m of this.nd) { m.scale.setScalar(0.22); G.scene.add(m); } this.wool = mesh(4, 0.5); this.wool.material.map = null; this.wool.material.color.set('#c65fe0'); G.scene.add(this.wool); }
+  get off() { return true; } set(s) { this.state = s; this.t = this.k = this.fired = 0; }
+  remove() { for (const m of this.nd || []) G.scene.remove(m); if (this.wool) G.scene.remove(this.wool); super.remove(); }
+  update(dt) {
+    const p = this.pos, m = this.m0, rest = this.live(dt), e = rest || G.boss ? this.foe = null : ['idle', 'nap'].includes(this.state) ? this.pick() : this.foe; let mx = 0, mz = 0, to = this.yaw, sp = 5.6, turn = 9; const dx = e ? e.pos.x - p.x : 0, dz = e ? e.pos.z - p.z : 0, d = Math.hypot(dx, dz) || 0.01, near = clamp(1.2 - p.distanceTo(G.player.pos) / 40, 0.1); if (e) { to = Math.atan2(dx, dz); this.fight = 2; }
+    switch (this.state) {
+      case 'nap': { const s = this.spot(); if (e || Math.hypot(s[0] - p.x, s[1] - p.z) > 1) this.set('idle'); else { p.x = s[0]; p.z = s[1]; to = s[2]; } break; }
+      case 'idle': { const shut = e && G.house.between(p.x, p.z, e.pos.x, e.pos.z, -0.1); if (e && this.cd < 0 && !shut && d < 13) { this.set(d < 2.6 ? 'stab' : 'tie'); play('gather', near * 0.5); break; } const s = this.spot(), g = e ? d > 9 || shut ? [e.pos.x, e.pos.z] : null : s; if (g) { const l = Math.hypot(g[0] - p.x, g[1] - p.z); if (e || l > 0.6) { [mx, mz] = this.way(g[0], g[1]); to = Math.atan2(mx, mz); if (!e) sp = 3.4; } else if (!G.now().night) this.set('nap'); else to = s[2]; } break; }
+      /* up to three of them, tied up by the ankles */ case 'tie': if (this.t > 0.5 && !this.fired) { this.fired = 1; const L = G.enemies.filter((q) => !q.dead && !q.under && (q.raid || q.role) && q.pos.distanceTo(p) < 14).sort((a, b) => a.pos.distanceTo(p) - b.pos.distanceTo(p)).slice(0, 3); play('whoosh', near); L.forEach((q, i) => { const l = q.pos.distanceTo(p) || 1; flick(() => this.c.bones[i % 2 ? 'handL' : 'handR'].getWorldPosition(V()), () => V(q.pos.x, q.pos.y + q.h * 0.45, q.pos.z), 1.4, 0.05); smack(q, m.tie * this.punch, 0, 0, 0, 0); if (!q.dead) { q.vel.x -= (q.pos.x - p.x) / l * 5; q.vel.z -= (q.pos.z - p.z) / l * 5; q.set('stun'); } }); if (L.length) play('snap', near); } if (this.t > 1.5) { this.cd = m.cd - 1; this.set('idle'); } break;
+      case 'stab': if (this.t > 0.4 && !this.fired) { this.fired = 1; play('thwack', near); this.round(p.x + Math.sin(this.yaw) * 1.4, p.z + Math.cos(this.yaw) * 1.4, 1.7, m.stab, 8, 4); } if (this.t > 0.9) { this.cd = m.cd - 1.4; this.set('idle'); } break;
+      case 'down': turn = 0; break;
+    }
+    if (this.state !== 'nap') this.amble(dt, mx, mz, sp); p.y = damp(p.y, G.world.floor(p.x, p.z, p.y + (this.state === 'nap' ? 0.1 : 0.4)), 18, dt); this.yaw += clamp(angDiff(this.yaw, to), -turn * dt, turn * dt); this.draw(dt, to, Math.hypot(this.vel.x, this.vel.z));
+  }
+  draw(dt, to = this.yaw, mv = 0) {
+    const st = this.state, T = this.t, R = this.rig, s = Math.sin(this.yaw), c = Math.cos(this.yaw), v = this.vel, l = mv || 1, W = { hip: -0.03, lean: 0.05, head: 0.05, rate: 12, f: null }, L = V(0.32, 0.92, 0.2), M = V(-0.32, 0.92, 0.2), nap = st === 'nap', q = Math.sin(G.t * 7) * 0.05; R.gait(dt, mv, (v.x * c - v.z * s) / l, (v.x * s + v.z * c) / l, { stance: 0.18, lift: 0.8 });
+    if (nap) { L.set(0.11, 0.86 + q, 0.4); M.set(-0.11, 0.86 - q, 0.4); W.hip = -0.42; W.sit = 0.05; W.head = 0.35; W.f = { L: V(0.24, 0.1, 0.42), R: V(-0.24, 0.1, 0.42) }; } if (st === 'tie') { const o = T > 0.5; L.set(0.45, o ? 1.05 : 1.75, o ? 0.35 : 0.1); M.set(-0.45, o ? 1.05 : 1.75, o ? 0.35 : 0.1); W.lean = o ? -0.25 : 0.1; W.rate = 22; } if (st === 'stab') { M.set(-0.15, T > 0.4 ? 1.1 : 1.6, T > 0.4 ? 0.85 : -0.2); W.tw = T > 0.4 ? 0.6 : -0.6; W.rate = 24; } if (st === 'down') { W.hip = -0.47; W.lean = 0.5; W.head = 0.4; L.set(0.22, 0.52, 0.42); M.set(-0.18, 0.55, 0.42); W.f = { L: V(0.17, 0.09, 0.3), R: V(-0.17, 0.14, -0.36) }; W.fpR = 1.15; }
+    this.pose(dt, { L, M, look: nap || st === 'down' ? 0 : angDiff(this.yaw, to), ...W }); this.c.set('uGlow', 0.6); this.nd?.forEach((m, i) => { const h = this.c.bones[i ? 'handR' : 'handL'].getWorldPosition(t1); m.visible = nap || st === 'stab' && i === 1; m.position.copy(h); if (nap) { m.rotation.set(0.9, this.yaw + (i ? 0.7 : -0.7) + q * 2, 0, 'YXZ'); m.position.y -= 0.12; } else m.rotation.set(1.4, this.yaw, 0, 'YXZ'); }); if (this.wool) { this.wool.visible = nap; if (nap) { this.wool.position.set(this.pos.x + c * 0.55 + s * 0.4, this.pos.y + 0.16, this.pos.z - s * 0.55 + c * 0.4); this.wool.rotation.x += dt * 0.8; } }
+  }
+}
+const KIND = { slayer: SlayerMate, ass: AssMate, quake: QuakeMate, crack: CrackMate, weave: WeaveMate };
 G.mates = [];
 export const mates = {
   /** One more in the garage. now: he already lived there when the save was made. */
