@@ -10,6 +10,10 @@ export const run = (s) => p.evaluate((s) => { for (let i = 0; i < s * 30; i++) G
 export const get = (f) => p.evaluate(f), ok = (n, v) => { assert.ok(v, n); console.log('ok', n); };
 /** Stand this far from something and look straight at it. */
 export const face = (what, dist, h = 0.8) => p.evaluate(([what, dist, h]) => { const o = new Function('return ' + what)(), P = G.player; let a = 0; for (let i = 0; i < 24; i++) { a = i / 24 * 6.283; const q = P.pos.clone().set(o.x + Math.sin(a) * dist, 0, o.z + Math.cos(a) * dist); q.y = G.world.ground(q.x, q.z); if (q.y > 0.3 && !G.world.at(q.x, q.y + 0.5, q.z, 0.7) && Math.abs(q.y - o.y) < 1) { P.pos.copy(q); break; } } P.vel.set(0, 0, 0); G.cam.snap(); I_look(o, h); G.frame(0.03, false); I_look(o, h); G.frame(0.03, false); }, [what, dist, h]);
+/** Puts him here, looking that way. */
+export const at = (x, z, yaw = 0, pitch = -0.1) => p.evaluate(([x, z, yaw, pitch]) => { const P = G.player; P.pos.set(x, 0, z); P.pos.y = G.world.floor(x, z, 50); P.vel.set(0, 0, 0); I.yaw = yaw; I.pitch = pitch; G.cam.snap(); G.frame(0.03, false); }, [x, z, yaw, pitch]);
+/** On the other side of this portal, next to what stands in the middle of the place. */
+export const over = (id, d = 3) => p.evaluate(([id, d]) => { const W = G.world, P = G.player; G.opened.add(id); W.portals.set(G.opened); const o = W.portals.all.find((q) => q.k === 'stage' && q.id === id); P.pos.set(o.x, 0, o.z + d); P.pos.y = W.floor(o.x, o.z + d, 50); P.vel.set(0, 0, 0); G.cam.snap(); I_look({ x: o.x, y: o.y, z: o.z }, 1); G.frame(0.03, false); }, [id, d]);
 export const boot = async () => {
   await p.goto(`http://localhost:${srv.address().port}/?test`); await p.waitForFunction(() => window.G?.state === 'title', null, { timeout: 180000 });
   await p.evaluate(async () => { G.manual = true; const { I } = await import('./src/input.js'); window.I = I; window.I_look = (o, h) => { for (let i = 0; i < 6; i++) { const e = G.cam.eye, dx = o.x - e.x, dz = o.z - e.z, dy = o.y + h - e.y; I.yaw = Math.atan2(-dx, -dz); I.pitch = Math.atan2(dy, Math.hypot(dx, dz)); G.cam.update(1); } }; });

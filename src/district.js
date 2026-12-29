@@ -1,22 +1,15 @@
-// The Boiler District: what stands on the concrete east of the island, and the firewall that keeps Jon out until The Cloud is gone.
-import * as THREE from 'three'; import { G, V, rnd, damp } from './util.js'; import { spawnProp } from './assets.js'; import { block } from './shapes.js'; import { EAST } from './world.js'; import { play } from './audio.js';
-/** x and z from the middle, half width, half depth, height, turn, what it is. */
-const BLOCKS = [[-13, -17, 5, 3.6, 7.5, 0.1, 'works'], [6, -20, 6.5, 3.4, 5.4, -0.05, 'works'], [21, -8, 3.4, 5.5, 8.5, 0, 'works'], [-14, 17, 4.6, 3.6, 5.8, -0.12, 'works'], [18, 14, 4.2, 4.2, 7, 0.4, 'works']];
-const STACKS = [[-19, -10, 13], [13, -14, 16], [23, 3, 12], [-7, 22, 11]];
-export function district(W, scene, { ground, SPRING }) {
-  const smoke = [], lights = [];
-  for (const [dx, dz, hx, hz, h, yaw, k] of BLOCKS) { const x = EAST.x + dx, z = EAST.z + dz, y = ground(x, z), m = block(k, hx, hz, h); m.position.set(x, y - 0.3, z); m.rotation.y = yaw; scene.add(m); W.cols.push({ x, z, yaw, box: [hx, hz], r: Math.hypot(hx, hz), y: y - 2, top: y + h - 0.3 }); }
-  for (const [dx, dz, h] of STACKS) { const x = EAST.x + dx, z = EAST.z + dz, y = ground(x, z), m = block('stack', 1, 1, h); m.position.set(x, y - 0.3, z); scene.add(m); W.cols.push({ x, z, r: 1.15, y: y - 2, top: y + h - 0.3 }); smoke.push(V(x, y + h, z)); }
-  { const x = EAST.x + 2, z = EAST.z + 3, y = ground(x, z), m = spawnProp('cistern'); m.position.set(x, y, z); scene.add(m); W.cols.push({ x, z, yaw: 0, box: [4, 1.4], r: 4.3, y: y - 1, top: y + 9 }); }
-  for (const [dx, dz] of [[-24, -4], [-24, 4], [-6, -9], [10, 8], [12, -4]]) { const x = EAST.x + dx, z = EAST.z + dz, y = ground(x, z), m = block('post', 0, 0, 3.4); m.position.set(x, y, z); scene.add(m); W.cols.push({ x, z, r: 0.16, y: y - 1, top: y + 3.4 }); lights.push([x, y + 3.1, z, 12, 2, 1.0, 0.35]); }
-  SPRING(EAST.x - 4, EAST.z + 11, 'hydrant');
-  // ---------- the firewall
-  const y0 = ground(EAST.gate, 0), HI = 9, WD = 12, cv = document.createElement('canvas'); cv.width = 768; cv.height = 576; { const c = cv.getContext('2d'); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '400 230px "Bowlby One",Impact,sans-serif'; c.fillText('403', 384, 300); c.font = '400 62px "Bowlby One",Impact,sans-serif'; c.fillText('ACCESS DENIED', 384, 390); }
-  const tx = new THREE.CanvasTexture(cv), u = { t: { value: 0 }, k: { value: 1 }, m: { value: tx } }, wall = new THREE.Mesh(new THREE.PlaneGeometry(WD, HI), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: u, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 u;uniform float t,k;uniform sampler2D m;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-    void main(){vec2 c=u*vec2(24.,18.),g=abs(fract(c)-.5);float line=smoothstep(.42,.5,max(g.x,g.y)),f=n(vec2(u.x*9.,u.y*5.-t*1.6))*.6+n(vec2(u.x*21.,u.y*12.-t*3.))*.4;float flame=smoothstep(.15,.75,f*1.25-u.y*.55+.12);float cell=step(.82,h(floor(c)+floor(t*3.)));vec2 q=gl_FrontFacing?u:vec2(1.-u.x,u.y);float s=texture2D(m,q).a;vec3 col=mix(vec3(.5,.06,.02),vec3(1.05,.42,.05),flame*f)*(.35+.65*flame)+vec3(.55,.12,.04)*(line*.6+cell*.3);col=mix(col,vec3(1.15,1.1,1.),s);float edge=step(u.y,k*1.05)*(1.-step(h(floor(c)),1.-k));gl_FragColor=vec4(col,clamp(.34+flame*.5+line*.3+s,0.,.96)*edge);}` })); wall.position.set(EAST.gate, y0 + HI / 2 - 0.2, 0); wall.rotation.y = -Math.PI / 2; wall.renderOrder = 1; scene.add(wall);
-  const col = { x: EAST.gate, z: 0, yaw: 0, box: [0.3, WD / 2], r: WD / 2, y: -5, top: 60, gate: 1 }; let open = false, near = 0;
-  return { lights,
-    /** now: no show, for a save where it is already down. */
-    open(on, now) { const i = W.cols.indexOf(col); if (on && i >= 0) W.cols.splice(i, 1); if (!on && i < 0) W.cols.push(col); if (on && !open && !now) play('shatter'); open = on; if (now) u.k.value = on ? 0 : 1; wall.visible = u.k.value > 0; },
-    step(dt) { u.t.value = (u.t.value + dt) % 1000; u.k.value = damp(u.k.value, open ? 0 : 1, open ? 1.6 : 9, dt); wall.visible = u.k.value > 0.02; const P = G.player.pos; if (Math.abs(P.x - EAST.x) < 120) for (const s of smoke) if (rnd() < dt * 5) G.fx.smoke.add(s.x + rnd(-0.4, 0.4), s.y, s.z + rnd(-0.4, 0.4), rnd(0.5, 1.4), rnd(1.6, 2.6), rnd(-0.3, 0.3), 0.7, 0.8, rnd(3, 4.5), 0.16, 0.15, 0.17, 0.34, 0, 0.2); if (!open && P.x > EAST.gate - 4 && Math.abs(P.z) < 8 && G.t > near) { near = G.t + 25; play('buzz'); G.ui.say('The Cloud’s firewall. Nobody gets across while it’s up.', 1); } } };
+// The Boiler District, behind the second portal. It's always after dark: works along the edge, chimneys, and an open yard in the middle with a pool table on it.
+import { G, V, rnd } from './util.js'; import { spawnProp } from './assets.js'; import { block } from './shapes.js'; import { REALMS, ground } from './places.js';
+const Z = REALMS.slayer;
+/** x and z from the middle, half width, half depth, height, turn. */
+const BLOCKS = [[-27, -17, 5, 3.6, 7.5, 0.5], [-8, -32, 6.5, 3.2, 5.4, 0.1], [15, -29, 5, 3.4, 6.6, -0.35], [31, -9, 3.2, 5.5, 8.5, -0.1], [-31, 9, 3.4, 5, 5.8, 0.12], [30, 14, 3.2, 4.6, 7, 0.3], [-20, 27, 5, 3.2, 6.2, -0.55]];
+const STACKS = [[-20, -26, 13], [24, -22, 16], [33, 2, 12], [-33, -4, 11], [20, 27, 13]];
+export function district(W, scene, { SPRING }) {
+  const smoke = [], lights = [], put = (m, dx, dz, yaw, o, drop) => { const x = Z.x + dx, z = Z.z + dz, y = ground(x, z); m.position.set(x, y - drop, z); m.rotation.y = yaw; scene.add(m); W.cols.push({ x, z, yaw, y: y - 2, ...o, top: y + o.h }); return [x, y, z]; };
+  for (const [dx, dz, hx, hz, h, yaw] of BLOCKS) put(block('works', hx, hz, h), dx, dz, yaw, { box: [hx, hz], r: Math.hypot(hx, hz), h: h - 0.3 }, 0.3);
+  for (const [dx, dz, h] of STACKS) { const [x, y, z] = put(block('stack', 1, 1, h), dx, dz, 0, { r: 1.15, h: h - 0.3 }, 0.3); smoke.push(V(x, y + h, z)); }
+  put(spawnProp('cistern'), 2, -23, 0, { box: [4, 1.4], r: 4.3, h: 9 }, 0);
+  for (const [dx, dz] of [[-12, -14], [13, -14], [19, 6], [-19, 5], [-8, 21], [9, 21]]) { const [x, y, z] = put(block('post', 0, 0, 3.4), dx, dz, 0, { r: 0.16, h: 3.4 }, 0); lights.push([x, y + 3.1, z, 14, 2.2, 1.1, 0.4]); }
+  for (const s of [-1, 1]) { SPRING(Z.x + s * 16, Z.z - 6, 'hydrant'); SPRING(Z.x + s * 14, Z.z + 13, 'barrel'); }
+  return { lights, step(dt) { const P = G.player.pos; if (Math.hypot(P.x - Z.x, P.z - Z.z) < 120) for (const s of smoke) if (rnd() < dt * 5) G.fx.smoke.add(s.x + rnd(-0.4, 0.4), s.y, s.z + rnd(-0.4, 0.4), rnd(0.5, 1.4), rnd(1.6, 2.6), rnd(-0.3, 0.3), 0.7, 0.8, rnd(3, 4.5), 0.16, 0.15, 0.17, 0.34, 0, 0.2); } };
 }

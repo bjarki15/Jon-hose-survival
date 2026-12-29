@@ -1,5 +1,5 @@
 // Who lives in the garage. Beat The Slayer or Ass Man and he moves in: a mattress by day, a fight by night. They look and move like the bosses they were, with fewer tricks and a different idea of who to hit.
-import { G, V, clamp, damp, rnd, angDiff } from './util.js'; import { MATES } from './rules.js'; import { Slayer } from './slayer.js'; import { AssMan } from './assman.js'; import { mesh } from './pool.js'; import { HOME } from './world.js'; import { play } from './audio.js';
+import { G, V, clamp, damp, rnd, angDiff } from './util.js'; import { MATES } from './rules.js'; import { Slayer } from './slayer.js'; import { AssMan } from './assman.js'; import { mesh } from './pool.js'; import { HOME } from './places.js'; import { play } from './audio.js';
 const t1 = V(), X0 = HOME.x, Z0 = HOME.z;
 /** by day, and by night when there's nobody to hit. dir: which way he looks. */
 const SPOT = { slayer: { bed: [4.7, 0.6, 0.3], post: [6.5, 9] }, ass: { bed: [2.3, 0.5, 0], post: [-5, 9] } };
