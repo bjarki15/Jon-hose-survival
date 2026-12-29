@@ -18,11 +18,11 @@ export const BODY = {
   melonHp: 35, melonThirst: 20,
 };
 
-/** What you can break. hp is split evenly over the units inside. back: days until it has grown back. */
+/** What you can break. hp is split evenly over the units inside. back: days until it has grown back. Wrecks are there again the next morning: almost everything takes scrap, and there are only thirteen of them. */
 export const NODES = {
   tree: { item: 'wood', units: 6, xp: 1, hp: 120, r: 0.42, h: 5, back: 2, name: 'Tree' },
   palm: { item: 'wood', units: 4, xp: 1, hp: 80, r: 0.34, h: 5, back: 2, name: 'Palm' },
-  car: { item: 'scrap', units: 6, xp: 1, hp: 140, r: 1.35, h: 1.3, back: 3, name: 'Wreck' },
+  car: { item: 'scrap', units: 6, xp: 1, hp: 140, r: 1.35, h: 1.3, back: 1, name: 'Wreck' },
   tyres: { item: 'rubber', units: 5, xp: 1, hp: 90, r: 0.62, h: 1.1, back: 2, name: 'Tyres' },
   boiler: { item: 'copper', units: 5, xp: 2, hp: 170, r: 0.6, h: 1.25, back: 3, name: 'Old boiler' },
   rubble: { item: 'stone', units: 6, xp: 2, hp: 200, r: 0.95, h: 1.05, back: 3, name: 'Rubble' },
@@ -49,6 +49,7 @@ export const RECIPES = {
   fountain: { name: 'Fountain', cost: { gold: 6, stone: 12, copper: 6 }, bench: 1, place: 1, after: 'ass', hp: 520, r: 1.35, h: 1, does: 'Fills fast, sprinklers can draw from it, and your wounds close while you stand by it.' },
   geyser: { name: 'Geyser', cost: { gold: 4, copper: 4, rubber: 4 }, bench: 1, place: 1, fireproof: 1, after: 'ass', hp: 260, r: 0.85, h: 0.14, does: 'Whoever walks over it goes up in the air. Fill it with your hose. Jump on it yourself and so do you.' },
   valve: { name: 'Golden valve', cost: { gold: 4, copper: 6, rubber: 4 }, bench: 1, up: 1, max: 2, after: 'ass', does: 'A blast takes 25% less water.' },
+  dew: { name: 'Dew collector', cost: { wood: 6, rubber: 4, sludge: 4 }, bench: 1, up: 1, max: 3, does: 'Your tank fills itself: +1.5 water a second, wherever you are.' },
   tank: { name: 'Bigger tank', cost: { scrap: 8, rubber: 8, sludge: 2 }, bench: 1, up: 1, max: 3, does: '+40 water on your back.' },
   nozzle: { name: 'Brass nozzle', cost: { scrap: 10, sludge: 6 }, bench: 1, up: 1, max: 3, does: '+30% damage, on enemies and on trees.' },
 };
@@ -59,6 +60,7 @@ export const WATER = {
   well: { max: 260, fill: 4, reach: 2.6 },
   fountain: { max: 300, fill: 8, reach: 3.6, heals: 3 },   // heals: health per second
   throne: { max: 100 }, geyser: { max: 120, use: 20 },     // use: water per launch
+  dew: 1.5,              // per second and rank, into the tank by itself
   flow: 70,              // per second into the tank
   turret: { max: 120, use: 9, range: 15, dps: 34 },
   cannon: { max: 200, use: 13, range: 21, dps: 72 },
@@ -68,22 +70,22 @@ export const WATER = {
   planter: { max: 100, dry: 0.55, grow: 170, melons: 3 }, // dry: water lost per second. grow: seconds of being watered
 };
 /** What Jon starts with, of everything that improves him. */
-export const UPS = { tank: 0, nozzle: 0, filter: 0, pads: 0, valve: 0 };
+export const UPS = { dew: 0, tank: 0, nozzle: 0, filter: 0, pads: 0, valve: 0 };
 export const PAD = 0.15, VALVE = 0.25;
 export const REPAIR = { item: 'wood', n: 2, gives: 0.4 };
 
-/** Who comes. day: the first night they turn up. */
+/** Who comes. day: the first night they turn up. scrap: how much falls off them; 0.3 is three times out of ten. */
 export const FOES = {
-  mook: { hp: 62, xp: 10, speed: 5.4, dmg: 11, r: 0.46, h: 1.72, mass: 1, day: 1, w: 1, sludge: 1 },
+  mook: { hp: 62, xp: 10, speed: 5.4, dmg: 11, r: 0.46, h: 1.72, mass: 1, day: 1, w: 1, sludge: 1, scrap: 0.3 },
   toad: { hp: 46, xp: 8, speed: 6.6, dmg: 7, r: 0.5, h: 0.95, mass: 0.75, day: 1, w: 0.6, sludge: 1 },
-  charger: { hp: 210, xp: 30, speed: 4.3, dmg: 24, r: 0.62, h: 1.9, mass: 2.3, day: 2, w: 0.3, sludge: 3 },
+  charger: { hp: 210, xp: 30, speed: 4.3, dmg: 24, r: 0.62, h: 1.9, mass: 2.3, day: 2, w: 0.3, sludge: 3, scrap: 2 },
   pyro: { hp: 100, xp: 18, speed: 4.4, dmg: 13, r: 0.46, h: 1.72, mass: 1, day: 3, w: 0.4, sludge: 2, after: 'cloud', throws: 'fire' },
   rubbler: { hp: 230, xp: 32, speed: 3.5, dmg: 18, r: 0.6, h: 1.95, mass: 2.4, day: 4, w: 0.35, sludge: 3, after: 'slayer', throws: 'rock' },
   gasbag: { hp: 95, xp: 18, speed: 3.4, dmg: 7, r: 0.55, h: 1.3, mass: 0.8, day: 5, w: 0.35, sludge: 2, after: 'ass' },
   bidet: { hp: 190, xp: 25, speed: 0, dmg: 6, r: 0.62, h: 1.35, mass: 9, day: 1e9, w: 0, sludge: 3 }, // never in a raid: it can't walk
 };
-/** What they come for. drink: how many of those who can go for the water in the middle; the rest go for what's built. scouts: the same, for the stragglers of the day, from day 2. see: how close Jon has to be before a raider bothers with him. rush: how much faster they go when they know what they want. */
-export const NIGHT = { alive: 14, count: (day, mates = 0) => Math.round(4 + day * 3 + mates * (3 + day * 0.5)), /* word gets around: more of them come when there is somebody to come for */ drink: 0.5, scouts: 0.35, see: 4.5, rush: 1.2 };
+/** What they come for. drink: how many of those who can go for the water in the middle; the rest go for what's built. scouts: the same, for the stragglers of the day, from day 2. see: how close Jon has to be before any other raider bothers with him. rush: how much faster they go when they know what they want. */
+export const NIGHT = { alive: 24, count: (day, mates = 0) => Math.round(1 + 10 * day ** 0.8 + mates * (3 + day * 0.5)), /* word gets around: more of them come when there is somebody to come for */ /* they come in waves, all at once */ waves: (day) => Math.min(5, 2 + Math.floor(day / 2)), /* from which day they come from two sides at a time */ sides: 3, /* and each night they can take a little more */ tough: (day) => 1 + Math.min(1.5, (day - 1) * 0.12), /* and the big ones become more common, for every night since the first of them */ big: 0.35, /* how many of them are after Jon himself */ hunt: (day) => (day < 2 ? 0 : Math.min(0.4, 0.1 + day * 0.05)), drink: 0.5, scouts: 0.35, see: 4.5, rush: 1.2 };
 
 /** Jon's house. hp, and more for every repair. patch: what mending the damage takes and gives. stone: how much less it feels once the walls are stone. eaves: health per second and reach, once the pipes point the right way. bath: health per second at the tub. wake: health you wake up with, before and after the roof. left: how much of it still stands after they have wrecked it. */
 export const HOUSE = { hp: 900, more: 150, patch: { cost: { wood: 3 }, gives: 0.25 }, stone: 0.7, eaves: { dps: 7, reach: 2.8 }, bath: 4, wake: [60, 90], left: 0.4, near: 4 };
