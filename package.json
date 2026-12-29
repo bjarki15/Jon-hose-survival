@@ -14,6 +14,7 @@
     "test:night": "node test/night.js",
     "test:grow": "PART=1 node test/grow.js && PART=2 node test/grow.js && PART=3 node test/grow.js",
     "test:home": "PART=1 node test/home.js && PART=2 node test/home.js && PART=3 node test/home.js",
+    "test:minis": "PART=1 node test/minis.js && PART=2 node test/minis.js && PART=3 node test/minis.js && PART=4 node test/minis.js",
     "test:loot": "node test/loot.js",
     "test:portal": "PART=1 node test/portal.js && PART=2 node test/portal.js"
   }

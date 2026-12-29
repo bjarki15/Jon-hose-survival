@@ -51,6 +51,7 @@ const MAKE = {
   loot_rubber() { return [0, 1].map((i) => part(new THREE.TorusGeometry(0.2, 0.09, 9, 18), i ? '#34373e' : '#26282d', RUBBER, [i * 0.05, 0.1 + i * 0.17, i * 0.04], [1.571 + i * 0.15, 0, 0])); },
   loot_copper() { return [-1, 0, 1].map((i) => part(cyl(0.07, 0.07, 0.62, 10), i ? '#c47a45' : '#dd9158', METAL, [i * 0.15, i ? 0.08 : 0.2, 0], [1.571, 0, i * 0.12], { rough: 0.28 })); },
   loot_stone() { return [[-0.16, 0.12, 0, 0.17, '#948b80'], [0.15, 0.11, 0.07, 0.15, '#7e766d'], [0, 0.3, 0, 0.14, '#a39a8e']].map(([x, y, z, r, c]) => part(rough(new THREE.DodecahedronGeometry(r, 0), 0.03), c, STONE, [x, y, z], [x, y, z], { flat: 1 })); },
+  loot_melon() { return [part(new THREE.SphereGeometry(0.24, 18, 13).scale(1, 0.9, 1.15), '#3f8f3a', RUBBER, [0, 0.22, 0], [0, 0, 0], { rough: 0.35 }), ...[0, 1, 2, 3].map((i) => part(new THREE.TorusGeometry(0.243, 0.014, 5, 22).scale(0.9, 1.15, 1), '#235f2a', RUBBER, [0, 0.22, 0], [1.571, i * 0.785, 0], { rough: 0.35 })), part(cyl(0.015, 0.02, 0.09, 6), '#7a5a30', LEATHER, [0, 0.46, 0], [0.4, 0, 0])]; },
   loot_gold() { return [[-0.14, 0.08, 0], [0.14, 0.08, 0], [0, 0.22, 0]].map((p, i) => part(box(0.22, 0.13, 0.42), '#f0b33a', METAL, p, [0, i * 0.12, 0], { rough: 0.22 })); },
   bag() { return [part(rough(new THREE.SphereGeometry(0.34, 12, 9), 0.05), '#b03a3a', CLOTH, [0, 0.3, 0]), part(cyl(0.16, 0.07, 0.2, 10), '#8d2b2b', CLOTH, [0, 0.68, 0]), part(new THREE.TorusGeometry(0.09, 0.03, 6, 12), '#f0b341', CLOTH, [0, 0.61, 0], [1.571, 0, 0])]; },
 };

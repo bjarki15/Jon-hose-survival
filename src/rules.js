@@ -83,7 +83,7 @@ export const nextRank = (id, ups) => UPGRADES[id].ranks[ups[id] || 0] || null;
 
 export const WATER = {
   /* holy is the big one in the middle: Jon can't empty it, only they can. sip: what each of them drinks per second. rest: seconds it stays dry once they have */
-  hydrant: { max: 130, fill: 1.2, reach: 2.6 }, holy: { max: 300, fill: 40, reach: 4.2, sip: 2.6, rest: 20 }, barrel: { max: 140, fill: 0.7, reach: 2.4 },
+  hydrant: { max: 130, fill: 1.2, reach: 2.6 }, /* what still comes out with somebody sitting on it */ drip: 0.16, holy: { max: 300, fill: 40, reach: 4.2, sip: 2.6, rest: 20 }, barrel: { max: 140, fill: 0.7, reach: 2.4 },
   well: { max: 260, fill: 4, reach: 2.6 },
   fountain: { max: 300, fill: 8, reach: 3.6, heals: 3 },   // heals: health per second
   geyser: { max: 120, use: 20 },     // use: water per launch
@@ -110,11 +110,33 @@ export const FOES = {
   rubbler: { hp: 230, speed: 3.5, dmg: 18, r: 0.6, h: 1.95, mass: 2.4, day: 4, w: 0.35, sludge: 3, after: 'slayer', throws: 'rock' },
   gasbag: { hp: 95, speed: 3.4, dmg: 7, r: 0.55, h: 1.3, mass: 0.8, day: 5, w: 0.35, sludge: 2, after: 'ass' },
   bidet: { hp: 190, speed: 0, dmg: 6, r: 0.62, h: 1.35, mass: 9, day: 1e9, w: 0, sludge: 3 }, // never in a raid: it can't walk
+  /* the small bosses: who they are is in MINIS */
+  jonus: { hp: 250, speed: 8.2, dmg: 0, r: 0.42, h: 0.95, mass: 1.4, day: 1e9, w: 0, sludge: 1 },
+  neighbor: { hp: 380, speed: 0, dmg: 10, r: 0.55, h: 1.75, mass: 2.6, day: 1e9, w: 0, sludge: 3 },
+  slimak: { hp: 400, speed: 6.4, dmg: 9, r: 0.5, h: 1.8, mass: 2.4, day: 1e9, w: 0, sludge: 8 },
+  chin: { hp: 440, speed: 4.6, dmg: 16, r: 0.56, h: 1.85, mass: 2.8, day: 1e9, w: 0, sludge: 4 },
+  trash: { hp: 460, speed: 5.4, dmg: 14, r: 0.58, h: 1.4, mass: 2.6, day: 1e9, w: 0, sludge: 4 },
+  hosi: { hp: 560, speed: 4.2, dmg: 14, r: 0.56, h: 1.95, mass: 3, day: 1e9, w: 0, sludge: 4 },
+  dj: { hp: 560, speed: 5, dmg: 9, r: 0.7, h: 1.85, mass: 9, day: 1e9, w: 0, sludge: 4 },
+  chief: { hp: 580, speed: 4, dmg: 16, r: 0.55, h: 1.95, mass: 3, day: 1e9, w: 0, sludge: 4 },
 };
+/** The small bosses. One of them comes along on most nights, with the second wave. after: the big boss who has to be gone first. in, out: what they say. how: the trick, shown under the name until he has beaten them once. loot: what they leave, and twice that the first time. */
+export const MINIS = {
+  jonus: { name: 'Jónus', in: 'EVERYTHING MUST GO. INCLUDING ME.', out: 'Manager’s special...', how: 'Hose him down before he’s gone', loot: { scrap: 8, rubber: 5, melon: 2 } },
+  neighbor: { name: 'The Neighbor', in: 'IS THAT A HYDRANT? AT THIS HOUR?', out: 'I’m writing to the council!', how: 'Blast her rocks back at her', loot: { scrap: 8, wood: 8, rubber: 4 } },
+  slimak: { name: 'The Snail Man', in: 'HOLD ON TIGHT. NOT YOU.', out: 'He was the brains...', how: 'Blast him, and the snail lets go', after: 'cloud', loot: { copper: 6, sludge: 6, melon: 2 } },
+  chin: { name: 'The Chinman', in: 'I CAN TAKE IT.', out: 'I couldn’t take it.', how: 'When it fills up, blast it', after: 'cloud', loot: { copper: 7, rubber: 6 } },
+  trash: { name: 'Garbage Ass', in: 'IS THIS SEAT TAKEN?', out: 'One man’s trash...', how: 'Blast him off your hydrant', after: 'slayer', loot: { stone: 6, scrap: 12, rubber: 6 } },
+  hosi: { name: 'Evil Hósi', in: 'LOOK AT ME.', out: 'You looked away...', how: 'Look away when he asks. Blast him when he spins', after: 'slayer', loot: { stone: 7, copper: 8 } },
+  dj: { name: 'DJ Molex', in: 'MIND THE BEAT. IT MINDS YOU.', out: 'Last song...', how: 'Soak the deck to short it out', after: 'ass', loot: { gold: 3, copper: 8 } },
+  chief: { name: 'The Chief of AI', in: 'I ASKED A CHATBOT HOW TO BEAT YOU.', out: 'It said you’d say that...', how: 'Three blasts knock his crown off. Then hose it away from him', after: 'ass', loot: { gold: 4, scrap: 10 } },
+};
+/** Whose turn it is tonight, or nobody. met: how often each of them has been here. Whoever has been here least comes first, so the new ones after a big boss don't keep him waiting. */
+export const nextMini = (beaten, met, l) => l < NIGHT.minis ? null : Object.keys(MINIS).filter((k) => !MINIS[k].after || beaten.has(MINIS[k].after)).reduce((a, k) => (a === null || (met[k]?.[0] || 0) < (met[a]?.[0] || 0) ? k : a), null);
 /** How bad tonight is. The bosses he has beaten decide that, not the calendar: each of them counts for two. The nights since the last one add a little, most of it before the first boss, and then nothing more, so whoever takes his time is not punished for it. */
 export const danger = (beaten, nights) => 1 + 2 * beaten + (beaten ? [0, 0.5, 1, 1] : [0, 1, 1.5, 2])[Math.max(0, Math.min(3, nights - 1))];
 /** What they come for; `l` is `danger`. drink: how many of those who can go for the water in the middle; the rest go for what's built. scouts: the same, for the stragglers of the day, from day 2. see: how close Jon has to be before any other raider bothers with him. rush: how much faster they go when they know what they want. last: seconds before dawn that the last wave comes; the way from the beach to the house takes them twenty-five of those. */
-export const NIGHT = { alive: 20, count: (l, mates = 0) => Math.round(1 + 10 * l ** 0.7 + mates * (3 + l * 0.5)), /* word gets around: more of them come when there is somebody to come for */ /* they come in waves, all at once */ waves: (l) => Math.min(5, 2 + Math.floor(l / 2)), /* from when on they come from two sides at a time */ sides: 3, /* and they can take a little more */ tough: (l) => 1 + Math.min(1.5, (l - 1) * 0.12), /* and the big ones become more common */ big: 0.35, /* how many of them are after Jon himself */ hunt: (l) => (l < 2 ? 0 : Math.min(0.4, 0.1 + l * 0.05)), drink: 0.5, scouts: 0.35, see: 4.5, rush: 1.2, last: 66 };
+export const NIGHT = { alive: 20, count: (l, mates = 0) => Math.round(1 + 10 * l ** 0.7 + mates * (3 + l * 0.5)), /* word gets around: more of them come when there is somebody to come for */ /* they come in waves, all at once */ waves: (l) => Math.min(5, 2 + Math.floor(l / 2)), /* from when on they come from two sides at a time */ sides: 3, /* and they can take a little more */ tough: (l) => 1 + Math.min(1.5, (l - 1) * 0.12), /* and the big ones become more common */ big: 0.35, /* how many of them are after Jon himself */ hunt: (l) => (l < 2 ? 0 : Math.min(0.4, 0.1 + l * 0.05)), drink: 0.5, scouts: 0.35, see: 4.5, rush: 1.2, last: 66, /* how bad it has to be before the small bosses come, and how big a part of the others stays at home when one does */ minis: 2, room: 0.35 };
 
 /** Jon's house. hp, and more for every repair. patch: what mending the damage takes and gives. stone: how much less it feels once the walls are stone. eaves: health per second and reach, once the pipes point the right way. bath: health per second at the tub. wake: health you wake up with, before and after the roof. left: how much of it still stands after they have wrecked it. */
 export const HOUSE = { hp: 900, more: 150, patch: { cost: { wood: 3 }, gives: 0.25 }, stone: 0.7, eaves: { dps: 7, reach: 2.8 }, bath: 4, wake: [60, 90], left: 0.4, near: 4 };
@@ -271,5 +293,5 @@ const WAS = { tough: 'vest', quick: 'boots', thrift: 'grip', camel: 'flask', men
 const unlearn = (s) => { const u = s.p.ups, n = (k) => Math.max(0, Math.floor(s.skills[k]) || 0); for (const k in WAS) u[WAS[k]] += n(k); u.nozzle += Math.floor(n('strong') / 3); delete s.skills; delete s.xp; };
 /** Anything unreadable, or from another version, counts as no save. */
 export function readSave(text) {
-  try { const s = JSON.parse(text); if (!s || s.v !== SAVE_V || !Number.isFinite(s.time) || !Array.isArray(s.built) || !s.p) return null; s.inv = { ...newInv(), ...s.inv }; s.beaten = Array.isArray(s.beaten) ? s.beaten : []; if (s.map !== MAP) move(s); s.opened = (Array.isArray(s.opened) ? s.opened : []).filter((n) => BOSS[n]); s.built = s.built.filter((b) => RECIPES[b?.k]?.place); s.p.ups = { ...UPS, ...s.p.ups }; if (s.skills) unlearn(s); for (const k in s.p.ups) if (!(k in UPS)) delete s.p.ups[k]; else s.p.ups[k] = Math.max(0, Math.min(UPGRADES[k]?.ranks.length || 1, Math.floor(s.p.ups[k]) || 0)); s.goals = Array.isArray(s.goals) ? s.goals : []; if (Object.keys(UPGRADES).some((k) => s.p.ups[k])) s.goals.push('upgrade'); if (!Number.isFinite(s.since)) s.since = clock(s.time).day; s.pals = (Array.isArray(s.pals) ? s.pals : []).filter((n) => PALS[n]); const h = s.house || {}, ids = (L) => [...new Set(Array.isArray(L) ? L : [])].filter((n) => REPAIRS[n]); s.house = { hp: Number.isFinite(h.hp) ? h.hp : null, done: ids(h.done), half: ids(h.half), safe: h.safe || 0 }; return s; } catch (e) { return null; }
+  try { const s = JSON.parse(text); if (!s || s.v !== SAVE_V || !Number.isFinite(s.time) || !Array.isArray(s.built) || !s.p) return null; s.inv = { ...newInv(), ...s.inv }; s.beaten = Array.isArray(s.beaten) ? s.beaten : []; if (s.map !== MAP) move(s); s.opened = (Array.isArray(s.opened) ? s.opened : []).filter((n) => BOSS[n]); s.built = s.built.filter((b) => RECIPES[b?.k]?.place); s.p.ups = { ...UPS, ...s.p.ups }; if (s.skills) unlearn(s); for (const k in s.p.ups) if (!(k in UPS)) delete s.p.ups[k]; else s.p.ups[k] = Math.max(0, Math.min(UPGRADES[k]?.ranks.length || 1, Math.floor(s.p.ups[k]) || 0)); s.goals = Array.isArray(s.goals) ? s.goals : []; if (Object.keys(UPGRADES).some((k) => s.p.ups[k])) s.goals.push('upgrade'); { const m = s.met || {}; s.met = {}; for (const k in MINIS) if (Array.isArray(m[k])) s.met[k] = [0, 1].map((i) => Math.max(0, Math.floor(m[k][i]) || 0)); } if (!Number.isFinite(s.since)) s.since = clock(s.time).day; s.pals = (Array.isArray(s.pals) ? s.pals : []).filter((n) => PALS[n]); const h = s.house || {}, ids = (L) => [...new Set(Array.isArray(L) ? L : [])].filter((n) => REPAIRS[n]); s.house = { hp: Number.isFinite(h.hp) ? h.hp : null, done: ids(h.done), half: ids(h.half), safe: h.safe || 0 }; return s; } catch (e) { return null; }
 }

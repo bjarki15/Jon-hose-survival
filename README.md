@@ -30,6 +30,19 @@ A day is five minutes and a night two and a half. The big hydrant in the middle 
 
 **Upgrades and mining.** There are no levels. What makes Jon stronger is built at the workbench: sixteen upgrades, most of them in several ranks. The first ranks take scrap, rubber and sludge. After that you need what the bosses have been keeping from you: there is copper, granite and gold all over the island from the start, but it's too hard for the hose. The Cloud leaves you what cuts copper, The Slayer granite, Ass Man gold. The map shows the veins you can cut. A save from the time of levels gets its skills back as upgrades.
 
+**The small bosses.** From the second night on one of them comes along with the second wave, and about a third of the others stay at home when he does. Each has one trick and one answer to it, which is shown under his name until you've beaten him once. New ones come after each of the first three big bosses. They leave a pile of whatever is worth having by then, twice as much the first time, and go home at dawn if you didn't get them.
+
+| Who | From | What helps |
+| --- | --- | --- |
+| Jónus | night 2 | Never fights. Hose him down before the offer runs out |
+| The Neighbor | night 3 | Blast her rocks back at her |
+| The Snail Man | The Cloud | A blast knocks the snail loose, and it's a bowling ball. Catch it when it stops |
+| The Chinman | The Cloud | Blast him while he's full |
+| Garbage Ass | The Slayer | Sits on the big hydrant, so it only drips. Two blasts and he's off |
+| Evil Hósi | The Slayer | Look away when he asks you to look. Blast him while he spins |
+| DJ Molex | Ass Man | They run faster to his beat. Soak the deck to short it out |
+| The Chief of AI | Ass Man | Turns the others gold. Three blasts for the crown, then hose it away from him |
+
 **Beggo.** He has parked his truck by the road east of home and sells hose goods: crates he hasn't looked in, used melons, rumours, insurance for your bag, a ride home, an umbrella, a big duck. He also buys sludge. Stock is back every morning, and he's closed at night, unless you pay him for the night shift.
 
 **The others.** Four more would help you, if you did the right thing by them. Nobody tells you who or how, except Beggo, for a price. The home page counts them.
@@ -49,7 +62,7 @@ A day is five minutes and a night two and a half. The big hydrant in the middle 
 - `src/places.js`: where everything is: the shape of the island, portals, places behind them, hydrants, paths. Only numbers.
 - `src/world.js`: the ground, sea, sky, light, collision, and what can be broken. Where the trees stand depends on `places.js` and the order things are placed in, so changing either breaks saves: raise `MAP` in `rules.js`, and `move` there pays people back.
 - `src/portals.js`: the portals, their locks and keys, what calls each boss, and the trip through. `src/map.js`: the map.
-- `src/player.js`, `src/foes.js`, `src/built.js`: Jon, the enemies, everything you can build.
+- `src/player.js`, `src/foes.js`, `src/built.js`: Jon, the enemies, everything you can build. `src/minis.js`: the small bosses (`MINIS` in `rules.js` says who comes when and what they leave).
 - `src/cloud.js`: the first boss; the order of its attacks is in `PLAN`, its numbers in `CLOUD` in `rules.js`. `src/shots.js`: packets, fire, rings over the ground. `src/servers.js`: Server Town.
 - `src/house.js`: the house and garage, with a before and an after for every repair in `REPAIRS` in `rules.js`. `src/mates.js`: the flatmates, numbers in `MATES`.
 - `src/loot.js`: what lies on the ground. `src/beggo.js`: the shop and everything he sells. `src/pals.js`: the four strangers, numbers in `PALS` (spoilers).
@@ -59,10 +72,10 @@ A day is five minutes and a night two and a half. The big hydrant in the middle 
 - From Jon Hose 2, nearly as they were: `rig`, `look`, `fx`, `hose`, `audio`, `input`, `assets`, `util`, `cloudface`, plus the poses in `player.js` and `foes.js`.
 
 ## Tests
-`npm test` checks the rules. `npm run test:play`, `test:boss`, `test:slayer`, `test:ass`, `test:night`, `test:grow` (mining, upgrades, the shop, the strangers), `test:loot`, `test:home` and `test:portal` play the game in Chromium and need Playwright; `SHOTS=folder` keeps pictures. `BOT=3 node test/assman.js` only lets a simple player fight him three times, and `SIM=1,2,4 node test/night.js` plays those nights, for tuning.
+`npm test` checks the rules. `npm run test:play`, `test:boss`, `test:slayer`, `test:ass`, `test:night`, `test:grow` (mining, upgrades, the shop, the strangers), `test:minis` (the small bosses), `test:loot`, `test:home` and `test:portal` play the game in Chromium and need Playwright; `SHOTS=folder` keeps pictures. `BOT=3 node test/assman.js` only lets a simple player fight him three times, and `SIM=1,2,4 node test/night.js` plays those nights, for tuning.
 
 ## Not in yet
-The small bosses from Jon Hose 2, who will come with the waves at night, and what's behind the last three portals.
+What's behind the last three portals.
 
 ## Rights
 Code, models, sound and music from [Jon Hose 2](https://github.com/Etienneg93/jon-hose-2) are used here with Etienne's permission. They remain his and are not under an open licence, so ask him before using them anywhere else. Three.js is MIT, the fonts are OFL; their licences are in `vendor/`.
