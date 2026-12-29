@@ -24,7 +24,7 @@ A day is five minutes and a night two and a half. The big hydrant in the middle 
 
 **The house.** Nine repairs, five on the house and four on the garage. Three you can do right away; the rest wait for a boss: two for The Cloud, two for The Slayer, two for Ass Man. Every one makes the house stronger and does something of its own. If they wear the house down to nothing at night, the last repair comes undone and costs half to do again, at most once a night. Wood mends ordinary damage. All nine done, and you've finished the game; you can go on living there.
 
-**The island and the portals.** Home and the big hydrant are in the middle. There are ten small hydrants, a pond, and six portals, one for each big boss. A portal is locked until you make its key at the workbench and take it there: a signal mast for The Cloud, a pool table for The Slayer, a marble throne for Ass Man. On the other side is the boss’s own place, with the material the next key needs. The portal stays open, and time passes at home while you’re away. The last three, The Quakewalker, The Crackler and The Memeweaver, are boarded up for now. The map is on M. A save from the old, smaller island keeps its days, upgrades, house and beaten bosses; what was built outside comes back as materials, and Jon wakes up at home.
+**The island and the portals.** Home and the big hydrant are in the middle. There are ten small hydrants, a pond, and six portals, one for each big boss. A portal is locked until you make its key at the workbench and take it there: a signal mast for The Cloud, a pool table for The Slayer, a marble throne for Ass Man, a big drum for The Quakewalker. On the other side is the boss’s own place, with the material the next key needs. The portal stays open, and time passes at home while you’re away. The last two, The Crackler and The Memeweaver, are boarded up for now. The map is on M. A save from the old, smaller island keeps its days, upgrades, house and beaten bosses; what was built outside comes back as materials, and Jon wakes up at home.
 
 **The flatmates.** The Slayer and Ass Man move into the garage once you've beaten them (The Cloud doesn't: he's a cloud). By day they rest and patch the house a little. At night they fight for it: one throws pool balls and swings his cue, the other rams and claps. They can be knocked out for a while. More enemies come for each of them. Old saves get them too.
 
@@ -75,7 +75,7 @@ A day is five minutes and a night two and a half. The big hydrant in the middle 
 `npm test` checks the rules. `npm run test:play`, `test:boss`, `test:slayer`, `test:ass`, `test:night`, `test:grow` (mining, upgrades, the shop, the strangers), `test:minis` (the small bosses), `test:loot`, `test:home` and `test:portal` play the game in Chromium and need Playwright; `SHOTS=folder` keeps pictures. `BOT=3 node test/assman.js` only lets a simple player fight him three times, and `SIM=1,2,4 node test/night.js` plays those nights, for tuning.
 
 ## Not in yet
-What's behind the last three portals.
+What's behind the last two portals.
 
 ## Rights
 Code, models, sound and music from [Jon Hose 2](https://github.com/Etienneg93/jon-hose-2) are used here with Etienne's permission. They remain his and are not under an open licence, so ask him before using them anywhere else. Three.js is MIT, the fonts are OFL; their licences are in `vendor/`.

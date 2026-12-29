@@ -5,7 +5,7 @@ const t1 = V(), t2 = V(), qa = Q(), S = 1.3, SIT = 0.05; /* how high the throne 
 const PLAN = [['toss', 'stomp', 'jet', 'flush'], ['hip', 'bolts', 'clap', 'drop', 'hip'], ['storm', 'hip', 'bolts', 'drop', 'clap', 'hip']];
 const hurt = (d, from, kb) => { const P = G.player; if (P.inv > 0 || P.dead) return 0; P.hurt(d, from, kb); return 1; };
 /** A strip on the ground that says where something is about to come through. It follows the ground, like the rings do. */
-class Lane {
+export class Lane {
   constructor(w, l) { const n = this.n = Math.ceil(l / 1.2) + 1, U = new Float32Array(n * 18), I = []; Object.assign(this, { w, l }); /* three strips: the floor, and a low fence on either side */
     for (let i = 0; i < n; i++) for (let s = 0; s < 3; s++) for (let e = 0; e < 2; e++) U.set([s ? -1 : e, i / (n - 1), s ? e : 0], (i * 6 + s * 2 + e) * 3); for (let i = 0; i < n - 1; i++) for (let s = 0; s < 3; s++) { const a = i * 6 + s * 2, b = a + 6; I.push(a, b, a + 1, b, b + 1, a + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 18), 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('q', new THREE.BufferAttribute(U, 3)); g.setIndex(I);

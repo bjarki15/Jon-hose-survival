@@ -1,8 +1,8 @@
-// Who lives in the garage. Beat The Slayer or Ass Man and he moves in: a mattress by day, a fight by night. They look and move like the bosses they were, with fewer tricks and a different idea of who to hit.
-import { G, V, clamp, damp, rnd, angDiff } from './util.js'; import { MATES } from './rules.js'; import { Slayer } from './slayer.js'; import { AssMan } from './assman.js'; import { mesh } from './pool.js'; import { HOME } from './places.js'; import { play } from './audio.js';
+// Who lives in the garage. Everybody but The Cloud moves in once they're beaten: a mattress by day, a fight by night. They look and move like the bosses they were, with fewer tricks and a different idea of who to hit.
+import { G, V, clamp, damp, rnd, angDiff } from './util.js'; import { MATES } from './rules.js'; import { Slayer } from './slayer.js'; import { AssMan } from './assman.js'; import { Quake, erupt } from './quake.js'; import { mesh } from './pool.js'; import { HOME } from './places.js'; import { play } from './audio.js';
 const t1 = V(), X0 = HOME.x, Z0 = HOME.z;
 /** by day, and by night when there's nobody to hit. dir: which way he looks. */
-const SPOT = { slayer: { bed: [4.7, 0.6, 0.3], post: [6.5, 9] }, ass: { bed: [2.3, 0.5, 0], post: [-5, 9] } };
+const SPOT = { slayer: { bed: [4.7, 0.6, 0.3], post: [6.5, 9] }, ass: { bed: [2.3, 0.5, 0], post: [-5, 9] }, quake: { bed: [7.35, 1.5, -1.571], post: [9.6, 7.5] } };
 const SAYS = {
   slayer: { in: '“Nice slab. I’ll take the left side.”', out: '“Give me a minute. That one was wearing a boot.”', back: '“Rack them up again.”', talk: [
     [() => !G.house.has('lid'), '“I’ve slept under worse. No, I haven’t.”'], [() => G.house.has('lid') && !G.house.has('block'), '“A roof with no walls. That’s a bus stop.”'], [() => G.house.has('door'), '“It goes up. It goes down. I’ve been at it for an hour.”'], [() => !G.house.has('roof'), '“Your roof leaks. I like it. It’s the only thing that ever put me out.”'],
@@ -10,6 +10,9 @@ const SAYS = {
   ass: { in: '“I’ll take the garage. You may keep the house.”', out: '“I’m not down. I’m sitting.”', back: '“Where was I? Above everybody.”', talk: [
     [() => !G.house.has('bath'), '“When is the golden bathroom ready? I’m asking for the island.”'], [() => G.house.has('bath'), '“The tub is outside. Bold. I respect it.”'], [() => !G.house.has('block'), '“I don’t need walls. Walls need me.”'],
     [() => 1, '“I don’t do the dishes. I do justice.”'], [() => 1, '“Somebody left the seat up. It was me. It stays up.”'], [() => 1, '“Rent? I’m paying in presence.”'], [() => G.mates.length > 1, '“Tell him to stop playing pool at night. He plays alone and he loses.”']] },
+  quake: { in: '“I’ll walk softly. This is me walking softly.”', out: '“I’ll lie down. Mind the crack.”', back: '“FEEL THAT? That was me getting up.”', talk: [
+    [() => !G.house.has('bunks'), '“The mattress went through the floor. The floor is concrete.”'], [() => G.house.has('bunks'), '“I took the bottom bunk. Everybody asked me to.”'], [() => !G.house.has('shutters'), '“Your windows rattle when I breathe. Get shutters.”'],
+    [() => 1, '“I had a street once. It’s flat now.”'], [() => 1, '“The ground remembers everything. It says you owe somebody a boot.”'], [() => 1, '“I tried yoga. They closed the building.”'], [() => 1, '“Don’t make me tap my foot.”']] },
 };
 /** Hits one of them without making it Jon's fault: they go after whoever hurt them, and that wasn't him. */
 export const smack = (e, ...a) => { const was = e.angry; e.hurt(...a); e.angry = was; };
@@ -23,15 +26,21 @@ const stepBalls = (dt) => { for (const b of balls) { b.t += dt; const { p, v, e 
 const flatmate = (Boss, id) => class extends Boss {
   constructor() { const s = SPOT[id]; super(X0 + s.bed[0], Z0 + s.bed[1], 1); const d = MATES[id]; Object.assign(this, { k: 'mate', id, d: { name: d.name }, m0: d, hp: d.hp, maxHp: 0, cd: 1, out: 0, says: Math.floor(rnd(8)), col: { r: 0.7 }, mate: 1, fight: 0, yaw: s.bed[2] }); }
   get x() { return this.pos.x; } get z() { return this.pos.z; }
-  get full() { return this.m0.hp * (G.house.has('door') ? 1.5 : 1); } get punch() { return G.house.has('block') ? 1.25 : 1; }
+  get full() { return this.m0.hp * (G.house.has('door') ? 1.5 : 1) * (G.house.has('bunks') ? 1.3 : 1); } get punch() { return G.house.has('block') ? 1.25 : 1; }
   /** The one closest to the house, of those he can get to. The one he's already on gets a head start. */
-  pick() { let best = null, bd = 1e9; for (const e of G.enemies) { if (e.dead || !(e.raid || e.role) || G.world.zone(e.pos.x, e.pos.z)) continue; const h = Math.min(G.house.near(e.pos.x, e.pos.z).d, Math.hypot(e.pos.x, e.pos.z) + 3); if (h > this.m0.range) continue; const d = h + Math.hypot(e.pos.x - this.pos.x, e.pos.z - this.pos.z) * 0.8 - (e === this.foe ? 5 : 0); if (d < bd) { bd = d; best = e; } } return this.foe = best; }
+  pick() { let best = null, bd = 1e9; for (const e of G.enemies) { if (e.dead || e.under || !(e.raid || e.role) || G.world.zone(e.pos.x, e.pos.z)) continue; const h = Math.min(G.house.near(e.pos.x, e.pos.z).d, Math.hypot(e.pos.x, e.pos.z) + 3); if (h > this.m0.range) continue; const d = h + Math.hypot(e.pos.x - this.pos.x, e.pos.z - this.pos.z) * 0.8 - (e === this.foe ? 5 : 0); if (d < bd) { bd = d; best = e; } } return this.foe = best; }
   /** Where he belongs right now. */
   spot() { const s = SPOT[id], c = G.now(); return c.night && !G.boss ? [X0 + s.post[0], Z0 + s.post[1], 0] : [X0 + s.bed[0], Z0 + s.bed[1], s.bed[2]]; }
   hurt(d) { if (this.out) return; this.hp -= d; this.flash = 0.8; play('hit'); if (this.hp > 0) return; this.hp = 0; this.out = this.m0.rest * (G.house.has('lid') ? 0.5 : 1); this.set(this.rest); this.tilt.v = 8; play('slam'); G.fx.dust(this.pos, 16, 5); this.speak(SAYS[id].out); }
   speak(t) { G.ui.say(`${this.d.name}: ${t}`); }
   offer() { return this.foe || this.out || this.fight ? null : { text: `Talk to ${this.d.name}`, go: () => { const L = SAYS[id].talk.filter(([f]) => f()); this.speak(L[this.says++ % L.length][1]); } }; }
   status() { return this.out ? 'Taking a breather' : this.foe ? 'Busy' : this.hp < this.full - 1 ? `${Math.round(this.hp / this.full * 100)}%` : ''; }
+  /** On foot, and round whatever is in the way. */
+  amble(dt, mx, mz, sp) { const p = this.pos, v = this.vel, W = G.world, l = Math.hypot(mx, mz); v.x = damp(v.x, l ? mx * sp : 0, 8, dt); v.z = damp(v.z, l ? mz * sp : 0, 8, dt); const ox = p.x, oz = p.z; p.x += v.x * dt; p.z += v.z * dt; W.collide(p, this.r, this.h); if (W.ground(p.x, p.z) < 0.3) { p.x = ox; p.z = oz; v.x = v.z = 0; } /* pushed up against a tree: go round it */ if (l && Math.hypot(p.x - ox, p.z - oz) < sp * dt * 0.3) { this.stuck = (this.stuck || 0) + dt; if (this.stuck > 0.3) { p.x += mz * dt * 4 * this.side; p.z -= mx * dt * 4 * this.side; } if (this.stuck > 1.6) { this.stuck = 0; this.side *= -1; } } else this.stuck = 0; }
+  /** The way to walk to get there, round the house if need be. */
+  way(x1, z1) { const p = this.pos, [x, z] = G.house.route(p.x, p.z, x1, z1), q = Math.hypot(x - p.x, z - p.z) || 1; return [(x - p.x) / q, (z - p.z) / q]; }
+  /** Everybody round here gets it. */
+  round(x, z, r, d, kb, up) { let n = 0; for (const q of [...G.enemies]) { const a = q.pos.x - x, b = q.pos.z - z, l = Math.hypot(a, b) || 1; if (!q.dead && !q.under && l < r + q.r && Math.abs(q.pos.y - this.pos.y) < 3) { n++; smack(q, d * this.punch, a / l, b / l, kb / q.d.mass, up); } } return n; }
   /** What happens to both, whatever they're doing. True while he's having a rest. */
   live(dt) { this.t += dt; this.cd -= dt; this.flash = Math.max(0, this.flash - dt * 3); this.fight = Math.max(0, this.fight - dt); if (this.out) { this.out -= dt; if (this.out <= 0) { this.out = 0; this.hp = this.full; this.set('idle'); this.speak(SAYS[id].back); } return true; } if (!this.foe && !G.now().night) { this.hp = Math.min(this.full, this.hp + dt * 12); G.house.hp = Math.min(G.house.maxHp, G.house.hp + dt * 1.2); /* they patch things up when nobody is looking */ } return false; }
 };
@@ -49,8 +58,7 @@ class SlayerMate extends flatmate(Slayer, 'slayer') {
       case 'sweep': if (this.t > 0.68) { if (!this.fired) { this.fired = 1; play('boost'); G.fx.ring({ x: p.x, y: p.y + 0.1, z: p.z }, 4.3, 0.3, 0xffb060, { w: 0.35 }); for (const q of [...G.enemies]) { const x = q.pos.x - p.x, z = q.pos.z - p.z, l = Math.hypot(x, z) || 1; if (!q.dead && l < 4.3 + q.r && Math.abs(q.pos.y - p.y) < 3) smack(q, m.sweep * this.punch, x / l, z / l, 9 / q.d.mass, 5); } } if (this.t < 1.05) this.spin += dt * 17; else this.spin = 0; } if (this.t > 1.25) { this.spin = 0; this.cd = m.cd - 0.8; this.set('idle'); } break;
       case 'down': turn = 0; break;
     }
-    const l = Math.hypot(mx, mz); v.x = damp(v.x, l ? mx * sp : 0, 8, dt); v.z = damp(v.z, l ? mz * sp : 0, 8, dt); const ox = p.x, oz = p.z; p.x += v.x * dt; p.z += v.z * dt; W.collide(p, this.r, this.h); if (W.ground(p.x, p.z) < 0.3) { p.x = ox; p.z = oz; v.x = v.z = 0; } /* pushed up against a tree: go round it */ if (l && Math.hypot(p.x - ox, p.z - oz) < sp * dt * 0.3) { this.stuck = (this.stuck || 0) + dt; if (this.stuck > 0.3) { p.x += mz * dt * 4 * this.side; p.z -= mx * dt * 4 * this.side; } if (this.stuck > 1.6) { this.stuck = 0; this.side *= -1; } } else this.stuck = 0;
-    p.y = damp(p.y, W.floor(p.x, p.z, p.y + 0.4), 18, dt); this.land = 1; this.yaw += clamp(angDiff(this.yaw, to), -turn * dt, turn * dt); this.draw(dt, to);
+    this.amble(dt, mx, mz, sp); p.y = damp(p.y, W.floor(p.x, p.z, p.y + 0.4), 18, dt); this.land = 1; this.yaw += clamp(angDiff(this.yaw, to), -turn * dt, turn * dt); this.draw(dt, to);
   }
 }
 
@@ -73,7 +81,23 @@ class AssMate extends flatmate(AssMan, 'ass') {
     if (this.state !== 'hip' || !this.fired) { v.x = damp(v.x, gx * go, 6, dt); v.z = damp(v.z, gz * go, 6, dt); } p.x += v.x * dt; p.z += v.z * dt; if (W.collide(p, 0.6, 1.9) /* under the garage roof, which he'd hit with his throne on */ && this.state === 'hip' && this.fired) this.dash -= 3; p.y = damp(p.y, Math.max(0, W.ground(p.x, p.z)) + up, 7, dt); this.yaw += clamp(angDiff(this.yaw, to), -9 * dt, 9 * dt); this.draw(dt, to);
   }
 }
-const KIND = { slayer: SlayerMate, ass: AssMate };
+class QuakeMate extends flatmate(Quake, 'quake') {
+  rest = 'down';
+  constructor() { super(); this.S = 1.16; this.state = 'nap'; this.r = 0.8; this.h = 2.2; }
+  tidy() { } print() { }
+  update(dt) {
+    const p = this.pos, m = this.m0, rest = this.live(dt), e = rest || G.boss ? this.foe = null : ['idle', 'nap'].includes(this.state) ? this.pick() : this.foe; let mx = 0, mz = 0, to = this.yaw, sp = 4.6, turn = 6; this.walk = 0; const dx = e ? e.pos.x - p.x : 0, dz = e ? e.pos.z - p.z : 0, d = Math.hypot(dx, dz) || 0.01, shut = e && G.house.between(p.x, p.z, e.pos.x, e.pos.z, -0.1); if (e) { to = Math.atan2(dx, dz); this.fight = 2; }
+    switch (this.state) {
+      case 'nap': { const s = this.spot(); if (e || Math.hypot(s[0] - p.x, s[1] - p.z) > 1) this.set('idle'); else { p.x = s[0]; p.z = s[1]; to = s[2]; } break; }
+      case 'idle': { if (e && this.cd < 0 && !shut) { if (d < 4.2) { this.set('stomp'); play('charge', 0.6); break; } if (d < 12) { this.set('fault'); play('charge', 0.6); break; } } const s = this.spot(), g = e ? d > 3.4 || shut ? [e.pos.x, e.pos.z] : null : s; if (g) { const l = Math.hypot(g[0] - p.x, g[1] - p.z); if (e || l > 0.6) { [mx, mz] = this.way(g[0], g[1]); to = Math.atan2(mx, mz); if (!e) sp = 3.2; this.walk = sp; this.tread(dt, sp); } else if (!G.now().night) this.set('nap'); else to = s[2]; } break; }
+      case 'stomp': this.wind = 0.7; if (this.t > 0.7 && !this.fired) { this.fired = 1; const near = clamp(1.2 - p.distanceTo(G.player.pos) / 40, 0.1); play('slam', near); if (near > 0.5) G.fx.shake(0.2); G.fx.dust(p, 24, 9); G.fx.ring({ x: p.x, y: p.y + 0.1, z: p.z }, 5.4, 0.4, 0xffd0a0, { w: 0.3 }); this.sq.v = -6; this.round(p.x, p.z, 5.2, m.stomp, 9, 7); } if (this.t > 1.4) { this.cd = m.cd - 0.8; this.set('idle'); } break;
+      case 'fault': turn = this.t < 0.7 ? 8 : 0; if (this.t > 0.9 && !this.fired) { this.fired = 1; this.line = this.yaw; } if (this.fired && this.k < 6 && this.t > 0.9 + this.k * 0.08) { const q = 2.4 + this.k++ * 2.1, x = p.x + Math.sin(this.line) * q, z = p.z + Math.cos(this.line) * q; if (G.world.ground(x, z) > 0.2 && G.house.near(x, z).d > 0.4) { erupt(x, z, 1.8, 0, 1); this.round(x, z, 1.8, m.fault, 5, 8); } } if (this.t > 2) { this.cd = m.cd - 0.8; this.set('idle'); } break;
+      case 'down': turn = 0; break;
+    }
+    if (this.state !== 'nap') this.amble(dt, mx, mz, sp); p.y = damp(p.y, G.world.floor(p.x, p.z, p.y + (this.state === 'nap' ? 0.1 : 0.4)), 18, dt); this.yaw += clamp(angDiff(this.yaw, to), -turn * dt, turn * dt); this.draw(dt, to);
+  }
+}
+const KIND = { slayer: SlayerMate, ass: AssMate, quake: QuakeMate };
 G.mates = [];
 export const mates = {
   /** One more in the garage. now: he already lived there when the save was made. */
