@@ -70,6 +70,8 @@ export const WATER = {
   planter: { max: 100, dry: 0.55, grow: 170, melons: 3 }, // dry: water lost per second. grow: seconds of being watered
 };
 /** What Jon starts with, of everything that improves him. */
+/** What lies on the ground. reach: how close Jon has to come. max: piles, before the oldest one is gone. */
+export const LOOT = { reach: 4.2, max: 90 };
 export const UPS = { dew: 0, tank: 0, nozzle: 0, filter: 0, pads: 0, valve: 0 };
 export const PAD = 0.15, VALVE = 0.25;
 export const REPAIR = { item: 'wood', n: 2, gives: 0.4 };

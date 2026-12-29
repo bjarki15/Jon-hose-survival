@@ -33,6 +33,8 @@ A day is five minutes and a night two and a half. The big hydrant in the middle 
 
 **The third boss (spoilers).** Ass Man believes there is one throne, and that it's his. Build a marble one near water, well away from home, hose it full and pull the chain by day. He takes it and rides it. When the lid is up, hose the bowl full: it runs over, and he's down for five seconds. Break it and he fights on foot. Now he can't be stopped, only tricked: get a stone wall between you and his dash, stay out from under his landing, and jump the rings until he's out of breath. Beat him and the golden gate south of the Boiler District opens. Up the stairs is Cloudline, with gold, Bidets, Gasbags, and the fountain, the geyser and the golden valve.
 
+**Gathering.** What you break falls to the ground where it stood, and so does the scrap they lose. Walk up to it and it's yours. The hose reaches thirty metres, so nothing can be gathered from the hydrant.
+
 **Running out.** Wrecks are back the next morning, trees and tyres after two days, and now and then scrap falls off those who come at night. The dew collector (workbench) fills your tank by itself, up to three of them.
 
 ## Where things are
@@ -41,13 +43,14 @@ A day is five minutes and a night two and a half. The big hydrant in the middle 
 - `src/player.js`, `src/foes.js`, `src/built.js`: Jon, the enemies, everything you can build.
 - `src/cloud.js`: the first boss; the order of its attacks is in `PLAN`, its numbers in `CLOUD` in `rules.js`. `src/shots.js`: packets, fire, rings over the ground. `src/district.js`: the Boiler District and the firewall.
 - `src/house.js`: the house and garage, with a before and an after for every repair in `REPAIRS` in `rules.js`. `src/mates.js`: the flatmates, numbers in `MATES`.
+- `src/loot.js`: what lies on the ground.
 - `src/slayer.js`: the second boss, same layout, numbers in `SLAYER`. `src/pool.js`: his balls. `src/rubble.js`: Rubble Row and the eight ball on the bridge.
 - `src/assman.js`: the third boss, same layout, numbers in `ASS`. `src/air.js`: the Bidet and the Gasbag. `src/cloudline.js`: Cloudline and the golden gate.
 - `src/shapes.js`: models made in code. `src/ui.js`: the screen. `src/main.js`: camera, saving, the loop.
 - From Jon Hose 2, nearly as they were: `rig`, `look`, `fx`, `hose`, `audio`, `input`, `assets`, `util`, `cloudface`, plus the poses in `player.js` and `foes.js`.
 
 ## Tests
-`npm test` checks the rules. `npm run test:play`, `test:boss`, `test:slayer`, `test:ass`, `test:night`, `test:level` and `test:home` play the game in Chromium and need Playwright; `SHOTS=folder` keeps pictures. `BOT=3 node test/assman.js` only lets a simple player fight him three times, and `SIM=1,2,4 node test/night.js` plays those nights, for tuning.
+`npm test` checks the rules. `npm run test:play`, `test:boss`, `test:slayer`, `test:ass`, `test:night`, `test:level`, `test:loot` and `test:home` play the game in Chromium and need Playwright; `SHOTS=folder` keeps pictures. `BOT=3 node test/assman.js` only lets a simple player fight him three times, and `SIM=1,2,4 node test/night.js` plays those nights, for tuning.
 
 ## Not in yet
 More bosses and the districts they open.
