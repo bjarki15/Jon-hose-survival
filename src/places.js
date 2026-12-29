@@ -9,7 +9,7 @@ export const PORTALS = [
   { id: 'slayer', n: 2, x: 92, z: -8, r: 27, name: 'The Slayer', key: 'table', col: '#ff8a3c' },
   { id: 'ass', n: 3, x: 76, z: 88, r: 25, name: 'Ass Man', key: 'throne', col: '#ffd24a' },
   { id: 'quake', n: 4, x: -108, z: -46, r: 29, name: 'The Quakewalker', key: 'drum', col: '#ff9d57' },
-  { id: 'crack', n: 5, x: 54, z: -98, r: 26, name: 'The Crackler', col: '#8fb2ff' },
+  { id: 'crack', n: 5, x: 54, z: -98, r: 26, name: 'The Crackler', key: 'rod', col: '#8fb2ff' },
   { id: 'weave', n: 6, x: -158, z: 112, r: 24, name: 'The Memeweaver', col: '#d59bff' },
 ];
 /** What is behind them, far enough out at sea that nobody sees one from another. who: the first of these lives there, the others drop in; later: once the boss is beaten. light: how much daylight there is, whatever the time. sky: the colour above and at the horizon. */
@@ -18,6 +18,7 @@ export const REALMS = {
   slayer: { id: 'slayer', name: 'The Boiler District', x: 540, z: 0, r: 42, top: 1.7, who: ['pyro', 'mook'], later: ['rubbler', 'pyro', 'mook'], light: 0.16, sky: ['#140d1c', '#6b3322'] },
   ass: { id: 'ass', name: 'Cloudline', x: 0, z: -540, r: 38, top: 9, who: ['bidet', 'gasbag', 'gasbag', 'mook'], light: 1, sky: ['#2f7fdc', '#a6ccee'] },
   quake: { id: 'quake', name: 'Rubble Row', x: -540, z: 0, r: 44, top: 1.7, who: ['rubbler', 'charger', 'mook'], later: ['digger', 'rubbler', 'charger', 'mook'], light: 0.42, sky: ['#4a3238', '#d08a52'] },
+  crack: { id: 'crack', name: 'The Grid', x: 540, z: 540, r: 44, top: 1.7, who: ['pyro', 'rubbler', 'mook'], later: ['spark', 'digger', 'pyro', 'mook'], light: 0.12, sky: ['#070b22', '#38489c'] },
 };
 /** Holy water in the middle, ten hydrants round the island. */ export const SPRINGS = [[0, 0, 'holy'], ...[[38, -34], [-46, -14], [-38, 38], [36, 42], [-14, -58], [118, 40], [-92, 26], [-52, -112], [22, 118], [112, -58]].map((p) => [...p, 'hydrant'])];
 /** Where Jon lives: the middle of the house and garage together, and the yard, half as wide and deep. */ export const HOME = { x: 0, z: -21, y: 1.32, w: 10.4, d: 6.4 };

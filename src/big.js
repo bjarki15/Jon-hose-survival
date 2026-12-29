@@ -7,6 +7,8 @@ export const hurt = (d, from, kb = 6) => { const P = G.player; if (P.inv > 0 || 
 /** And whatever he has put up round here. */
 export const crush = (x, z, r, d) => { for (const b of [...G.built]) if (Math.hypot(b.x - x, b.z - z) < r + b.col.r * 0.5) b.hurt(d); };
 
+/** Whoever wants to know where Jon's water lands. */
+export const soak = []; G.soaks = (x, z) => { for (const f of soak) f(x, z); };
 // ---------- in a moment
 let L = []; export const later = (t, f) => { L.push({ t, f }); }; export const forget = () => { L = []; };
 // ---------- lightning: jagged crossed ribbons, thrown again every few frames

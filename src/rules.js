@@ -1,9 +1,9 @@
 // The rules of the game, with nothing in here that needs a browser. Every number you might want to tune is in this file.
 
-export const MATS = { wood: 'Wood', scrap: 'Scrap', rubber: 'Rubber', sludge: 'Sludge', copper: 'Copper', stone: 'Stone', gold: 'Gold', iron: 'Iron' };
+export const MATS = { wood: 'Wood', scrap: 'Scrap', rubber: 'Rubber', sludge: 'Sludge', copper: 'Copper', stone: 'Stone', gold: 'Gold', iron: 'Iron', crystal: 'Crystal' };
 export const ITEMS = { ...MATS, melon: 'Melon' };
 /** Not shown until he has some, or the way to it is open. */
-export const HIDDEN = { copper: 'cloud', stone: 'slayer', gold: 'ass', iron: 'quake' };
+export const HIDDEN = { copper: 'cloud', stone: 'slayer', gold: 'ass', iron: 'quake', crystal: 'crack' };
 
 /** Seconds. A day starts at dawn; the night is the last part of it. */
 export const CLOCK = { day: 300, night: 150, dusk: 24 };
@@ -33,6 +33,8 @@ export const NODES = {
   lode: { item: 'gold', units: 4, hp: 250, r: 0.9, h: 1.35, back: 3, after: 'ass', name: 'Gold vein' },
   girder: { item: 'iron', units: 5, hp: 290, r: 0.95, h: 1.5, back: 3, after: 'quake', name: 'Bent girders' },
   ironvein: { item: 'iron', units: 5, hp: 280, r: 0.95, h: 1.3, back: 2, after: 'quake', name: 'Iron vein' },
+  cell: { item: 'crystal', units: 5, hp: 330, r: 0.8, h: 1.6, back: 3, after: 'crack', name: 'Overgrown fuse box' },
+  shard: { item: 'crystal', units: 5, hp: 320, r: 0.95, h: 1.5, back: 2, after: 'crack', name: 'Crystals' },
 };
 
 /** What each boss leaves in Jon's hose, and what it cuts from then on. */
@@ -41,6 +43,7 @@ export const TIPS = {
   slayer: { name: 'the chalk off his cue', cuts: 'stone', say: 'The table is yours, and so is his chalk. With that in the nozzle your hose cuts stone.' },
   ass: { name: 'his golden plunger', cuts: 'gold', say: 'The throne is yours. So is the golden plunger. Your hose cuts gold now.' },
   quake: { name: 'the steel toe of his boot', cuts: 'iron', say: 'The ground has forgotten him. The steel toe of his boot is in your nozzle, and your hose cuts iron now.' },
+  crack: { name: 'his left knuckle', cuts: 'crystal', say: 'He came apart at last. His left knuckle is in your nozzle, it’s still humming, and your hose cuts crystal now.' },
 };
 export const cuts = (kind, beaten) => !NODES[kind].after || beaten.has(NODES[kind].after);
 
@@ -63,26 +66,29 @@ export const RECIPES = {
   geyser: { name: 'Geyser', cost: { gold: 4, copper: 4, rubber: 4 }, bench: 1, place: 1, fireproof: 1, after: 'ass', hp: 260, r: 0.85, h: 0.14, does: 'Whoever walks over it goes up in the air. Fill it with your hose. Jump on it yourself and so do you.' },
   drum: { name: 'Big drum', cost: { gold: 6, wood: 14, rubber: 8 }, bench: 1, up: 1, max: 1, key: 'quake', after: 'ass', r: 0.9, h: 1.9, does: 'The key to the fourth portal. The Quakewalker thinks he’s the only one who can do that.' },
   pile: { name: 'Pile driver', cost: { iron: 6, stone: 10, copper: 4 }, bench: 1, place: 1, fireproof: 1, after: 'quake', hp: 460, r: 0.8, h: 2.9, does: 'Drops a ton of iron whenever somebody comes near it. They all feel that. Fill it with your hose.' },
+  rod: { name: 'Lightning rod', cost: { iron: 10, copper: 12, gold: 4 }, bench: 1, up: 1, max: 1, key: 'crack', after: 'quake', r: 0.5, h: 4.6, does: 'The key to the fifth portal. Behind it is The Crackler, who has never once run into the ground.' },
+  coil: { name: 'Bug zapper', cost: { crystal: 5, iron: 6, copper: 8 }, bench: 1, place: 1, fireproof: 1, after: 'crack', hp: 380, r: 0.7, h: 2.7, does: 'Lightning for whoever comes near, and it jumps on to three more. They’re the bugs. Fill it with your hose.' },
 };
 /** What makes Jon himself stronger, one rank at a time, at the workbench. Each rank has its own price, and most of the later ones wait for a boss, because they take what only he lets you mine. by: what each rank adds. */
 export const UPGRADES = {
-  nozzle: { name: 'Nozzle', by: 0.3, does: '+30% damage, on enemies and on everything you break.', ranks: [{ cost: { scrap: 10, sludge: 6 } }, { after: 'cloud', cost: { copper: 8, scrap: 8 } }, { after: 'slayer', cost: { stone: 10, copper: 8 } }, { after: 'ass', cost: { gold: 6, copper: 8, sludge: 10 } }, { after: 'quake', cost: { iron: 8, gold: 4 } }] },
-  tank: { name: 'Bigger tank', by: 40, does: '+40 water on your back.', ranks: [{ cost: { scrap: 8, rubber: 8, sludge: 2 } }, { after: 'cloud', cost: { copper: 6, rubber: 8 } }, { after: 'slayer', cost: { stone: 8, copper: 6, rubber: 6 } }, { after: 'ass', cost: { gold: 5, rubber: 10 } }, { after: 'quake', cost: { iron: 6, rubber: 12 } }] },
-  vest: { name: 'Life vest', by: 25, does: '+25 health.', ranks: [{ cost: { rubber: 6, sludge: 8 } }, { after: 'cloud', cost: { copper: 6, rubber: 8 } }, { after: 'slayer', cost: { stone: 8, rubber: 8, sludge: 8 } }, { after: 'ass', cost: { gold: 5, stone: 8, rubber: 8 } }, { after: 'quake', cost: { iron: 8, rubber: 10 } }] },
+  nozzle: { name: 'Nozzle', by: 0.3, does: '+30% damage, on enemies and on everything you break.', ranks: [{ cost: { scrap: 10, sludge: 6 } }, { after: 'cloud', cost: { copper: 8, scrap: 8 } }, { after: 'slayer', cost: { stone: 10, copper: 8 } }, { after: 'ass', cost: { gold: 6, copper: 8, sludge: 10 } }, { after: 'quake', cost: { iron: 8, gold: 4 } }, { after: 'crack', cost: { crystal: 7, iron: 8 } }] },
+  tank: { name: 'Bigger tank', by: 40, does: '+40 water on your back.', ranks: [{ cost: { scrap: 8, rubber: 8, sludge: 2 } }, { after: 'cloud', cost: { copper: 6, rubber: 8 } }, { after: 'slayer', cost: { stone: 8, copper: 6, rubber: 6 } }, { after: 'ass', cost: { gold: 5, rubber: 10 } }, { after: 'quake', cost: { iron: 6, rubber: 12 } }, { after: 'crack', cost: { crystal: 6, rubber: 14 } }] },
+  vest: { name: 'Life vest', by: 25, does: '+25 health.', ranks: [{ cost: { rubber: 6, sludge: 8 } }, { after: 'cloud', cost: { copper: 6, rubber: 8 } }, { after: 'slayer', cost: { stone: 8, rubber: 8, sludge: 8 } }, { after: 'ass', cost: { gold: 5, stone: 8, rubber: 8 } }, { after: 'quake', cost: { iron: 8, rubber: 10 } }, { after: 'crack', cost: { crystal: 7, iron: 6 } }] },
   boots: { name: 'Rubber boots', by: 0.07, does: 'You run 7% faster.', ranks: [{ cost: { rubber: 8, scrap: 4 } }, { after: 'cloud', cost: { copper: 5, rubber: 8 } }, { after: 'ass', cost: { gold: 4, rubber: 10 } }, { after: 'quake', cost: { iron: 5, rubber: 12 } }] },
   grip: { name: 'Pistol grip', by: 0.14, does: 'Spraying takes 14% less water.', ranks: [{ cost: { scrap: 8, rubber: 4 } }, { after: 'cloud', cost: { copper: 6, sludge: 6 } }, { after: 'slayer', cost: { stone: 8, copper: 4 } }, { after: 'quake', cost: { iron: 6, copper: 8 } }] },
   dew: { name: 'Dew collector', by: 1.5, does: 'Your tank fills itself: +1.5 water a second, wherever you are.', ranks: [{ cost: { wood: 6, rubber: 4, sludge: 4 } }, { cost: { wood: 10, rubber: 6, sludge: 6 } }, { cost: { wood: 14, rubber: 8, sludge: 10 } }] },
   flask: { name: 'Hip flask', by: 0.2, does: 'You get thirsty 20% slower. It’s water.', ranks: [{ cost: { scrap: 4, sludge: 6 } }, { after: 'cloud', cost: { copper: 6 } }, { after: 'ass', cost: { gold: 4 } }] },
   kit: { name: 'First aid tin', by: 0.6, does: 'Your wounds close 60% faster, as long as you’re not thirsty.', ranks: [{ cost: { scrap: 6, sludge: 8 } }, { after: 'cloud', cost: { copper: 5, sludge: 8 } }, { after: 'slayer', cost: { stone: 8, sludge: 10 } }] },
   belt: { name: 'Tool belt', by: 0.25, does: 'The house, and everything you build, holds 25% longer.', ranks: [{ cost: { wood: 14, scrap: 6 } }, { after: 'cloud', cost: { copper: 8, wood: 12 } }, { after: 'slayer', cost: { stone: 12, wood: 12 } }, { after: 'quake', cost: { iron: 8, wood: 18 } }] },
-  magnet: { name: 'Magnet', by: 0.15, reach: 1.6, does: 'Things come to you from further off, and 15% of the time there’s one more.', ranks: [{ after: 'cloud', cost: { copper: 6, scrap: 8 } }, { after: 'slayer', cost: { copper: 6, stone: 8 } }, { after: 'ass', cost: { gold: 4, copper: 6 } }] },
+  magnet: { name: 'Magnet', by: 0.15, reach: 1.6, does: 'Things come to you from further off, and 15% of the time there’s one more.', ranks: [{ after: 'cloud', cost: { copper: 6, scrap: 8 } }, { after: 'slayer', cost: { copper: 6, stone: 8 } }, { after: 'ass', cost: { gold: 4, copper: 6 } }, { after: 'crack', cost: { crystal: 5, iron: 6 } }] },
   filter: { name: 'Sea filter', by: 1, does: 'Stand in the sea to fill your tank.', ranks: [{ after: 'cloud', cost: { copper: 8, rubber: 4, sludge: 4 } }] },
-  spark: { name: 'Live wire', by: 24, jumps: 3, does: 'A blast jumps on to three more of them, like lightning. +24 damage.', ranks: [{ after: 'cloud', cost: { copper: 10, scrap: 6, sludge: 6 } }, { after: 'slayer', cost: { copper: 12, stone: 6 } }, { after: 'ass', cost: { gold: 5, copper: 10 } }] },
+  spark: { name: 'Live wire', by: 24, jumps: 3, does: 'A blast jumps on to three more of them, like lightning. +24 damage.', ranks: [{ after: 'cloud', cost: { copper: 10, scrap: 6, sludge: 6 } }, { after: 'slayer', cost: { copper: 12, stone: 6 } }, { after: 'ass', cost: { gold: 5, copper: 10 } }, { after: 'crack', cost: { crystal: 8, copper: 10 } }] },
   pads: { name: 'Rubble pads', by: 0.15, does: '-15% damage taken.', ranks: [{ after: 'slayer', cost: { stone: 6, rubber: 8, sludge: 6 } }, { after: 'slayer', cost: { stone: 12, rubber: 8, sludge: 8 } }, { after: 'ass', cost: { gold: 4, stone: 12 } }] },
   boil: { name: 'Boiling water', by: 7, does: 'Whoever you’ve soaked goes on losing health: +7 a second.', ranks: [{ after: 'slayer', cost: { stone: 8, copper: 10 } }, { after: 'slayer', cost: { stone: 14, copper: 10 } }, { after: 'ass', cost: { gold: 5, stone: 10 } }] },
   valve: { name: 'Golden valve', by: 0.25, does: 'A blast takes 25% less water.', ranks: [{ after: 'ass', cost: { gold: 4, copper: 6, rubber: 4 } }, { after: 'ass', cost: { gold: 8, copper: 8 } }] },
   stomp: { name: 'Golden landing', by: 40, does: 'Come down from high up and everybody round you goes up instead. +40 damage.', ranks: [{ after: 'ass', cost: { gold: 6, stone: 8, rubber: 6 } }, { after: 'ass', cost: { gold: 10, stone: 10 } }] },
   hammer: { name: 'Water hammer', by: 30, reach: 5.5, does: 'Every blast shakes the ground: +30 damage to everybody round you, wherever you aim.', ranks: [{ after: 'quake', cost: { iron: 8, stone: 10 } }, { after: 'quake', cost: { iron: 14, gold: 4 } }] },
+  storm: { name: 'A cloud of your own', by: 55, cd: 4.5, reach: 14, does: 'It follows you about and strikes whoever is closest, every few seconds: +55 damage. It doesn’t do requests.', ranks: [{ after: 'crack', cost: { crystal: 9, iron: 6 } }, { after: 'crack', cost: { crystal: 14, gold: 6 } }] },
 };
 /** The next rank of an upgrade: its price and whom it waits for. Null when he has them all. */
 export const nextRank = (id, ups) => UPGRADES[id].ranks[ups[id] || 0] || null;
@@ -94,6 +100,7 @@ export const WATER = {
   fountain: { max: 300, fill: 8, reach: 3.6, heals: 3 },   // heals: health per second
   geyser: { max: 120, use: 20 },     // use: water per launch
   pile: { max: 150, use: 14, r: 5, dmg: 80, cd: 3.2 },
+  coil: { max: 150, use: 9, r: 8.5, dmg: 52, jumps: 3, cd: 1.9 }, // jumps: how many more of them it goes on to
   flow: 70,              // per second into the tank
   turret: { max: 120, use: 9, range: 15, dps: 34 },
   cannon: { max: 200, use: 13, range: 21, dps: 72 },
@@ -117,6 +124,7 @@ export const FOES = {
   rubbler: { hp: 230, speed: 3.5, dmg: 18, r: 0.6, h: 1.95, mass: 2.4, day: 4, w: 0.35, sludge: 3, after: 'slayer', throws: 'rock' },
   gasbag: { hp: 95, speed: 3.4, dmg: 7, r: 0.55, h: 1.3, mass: 0.8, day: 5, w: 0.35, sludge: 2, after: 'ass' },
   digger: { hp: 270, speed: 4.4, dmg: 20, r: 0.55, h: 1.6, mass: 2.2, day: 7, w: 0.35, sludge: 3, scrap: 1, after: 'quake' }, // comes most of the way under the ground
+  spark: { hp: 230, speed: 5.6, dmg: 13, r: 0.42, h: 1.2, mass: 1.1, day: 9, w: 0.4, sludge: 2, scrap: 1, after: 'crack', sip: 26, reach: 7, burst: 90 }, // sip: water he takes out of whatever he hits. burst: what he does to those round him when he's soaked
   bidet: { hp: 190, speed: 0, dmg: 6, r: 0.62, h: 1.35, mass: 9, day: 1e9, w: 0, sludge: 3 }, // never in a raid: it can't walk
   /* the small bosses: who they are is in MINIS */
   jonus: { hp: 250, speed: 8.2, dmg: 0, r: 0.42, h: 0.95, mass: 1.4, day: 1e9, w: 0, sludge: 1 },
@@ -146,8 +154,8 @@ export const danger = (beaten, nights) => 1 + 2 * beaten + (beaten ? [0, 0.5, 1,
 /** What they come for; `l` is `danger`. drink: how many of those who can go for the water in the middle; the rest go for what's built. scouts: the same, for the stragglers of the day, from day 2. see: how close Jon has to be before any other raider bothers with him. rush: how much faster they go when they know what they want. last: seconds before dawn that the last wave comes; the way from the beach to the house takes them twenty-five of those. */
 export const NIGHT = { alive: 20, count: (l, mates = 0) => Math.round(1 + 10 * l ** 0.7 + mates * (3 + l * 0.5)), /* word gets around: more of them come when there is somebody to come for */ /* they come in waves, all at once */ waves: (l) => Math.min(5, 2 + Math.floor(l / 2)), /* from when on they come from two sides at a time */ sides: 3, /* and they can take a little more */ tough: (l) => 1 + Math.min(1.5, (l - 1) * 0.12), /* and the big ones become more common */ big: 0.35, /* how many of them are after Jon himself */ hunt: (l) => (l < 2 ? 0 : Math.min(0.4, 0.1 + l * 0.05)), drink: 0.5, scouts: 0.35, see: 4.5, rush: 1.2, last: 66, /* how bad it has to be before the small bosses come, and how big a part of the others stays at home when one does */ minis: 2, room: 0.35 };
 
-/** Jon's house. hp, and more for every repair. patch: what mending the damage takes and gives. stone: how much less it feels once the walls are stone. eaves: health per second and reach, once the pipes point the right way. bath: health per second at the tub. sting: what hitting the shutters does to whoever does it. wake: health you wake up with, before and after the roof. left: how much of it still stands after they have wrecked it. */
-export const HOUSE = { hp: 900, more: 150, patch: { cost: { wood: 3 }, gives: 0.25 }, stone: 0.7, eaves: { dps: 7, reach: 2.8 }, bath: 4, wake: [60, 90], left: 0.4, near: 4, sting: 34 };
+/** Jon's house. hp, and more for every repair. patch: what mending the damage takes and gives. stone: how much less it feels once the walls are stone. eaves: health per second and reach, once the pipes point the right way. bath: health per second at the tub. sting: what hitting the shutters does to whoever does it. glare: how far the lights shine, and how fast whoever walks into them still is. wake: health you wake up with, before and after the roof. left: how much of it still stands after they have wrecked it. */
+export const HOUSE = { hp: 900, more: 150, patch: { cost: { wood: 3 }, gives: 0.25 }, stone: 0.7, eaves: { dps: 7, reach: 2.8 }, bath: 4, wake: [60, 90], left: 0.4, near: 4, sting: 34, glare: { reach: 9, slow: 0.7 } };
 /** What has to be done to it, in the order it's listed. part: house or garage. needs: what has to be there first. after: the boss it has to wait for. */
 export const REPAIRS = {
   roof: { part: 'house', name: 'Patch the roof', cost: { wood: 14, rubber: 4 }, does: 'Dry beds. You wake up with more health.' },
@@ -161,8 +169,10 @@ export const REPAIRS = {
   door: { part: 'garage', name: 'Garage: the door', cost: { gold: 4, scrap: 12, rubber: 4 }, after: 'ass', needs: 'block', does: 'It goes up and down by itself. Whoever lives in there takes 50% more.' },
   shutters: { part: 'house', name: 'Iron shutters', cost: { iron: 10, wood: 8 }, after: 'quake', needs: 'windows', does: 'Whoever hits the house hurts himself.' },
   bunks: { part: 'garage', name: 'Garage: proper beds', cost: { iron: 8, wood: 14, rubber: 6 }, after: 'quake', needs: 'lid', does: 'No more mattresses on the floor. Whoever lives in there takes 30% more.' },
+  power: { part: 'house', name: 'Proper wiring', cost: { crystal: 6, iron: 6, copper: 8 }, after: 'crack', needs: 'windows', does: 'Floodlights on every corner. Whoever comes near the house is 30% slower.' },
+  gen: { part: 'garage', name: 'Garage: a generator', cost: { crystal: 5, iron: 8, copper: 6 }, after: 'crack', needs: 'lid', does: 'Hot coffee at all hours. Whoever lives in there strikes 25% more often.' },
 };
-export const BOSS = { cloud: 'The Cloud', slayer: 'The Slayer', ass: 'Ass Man', quake: 'The Quakewalker' };
+export const BOSS = { cloud: 'The Cloud', slayer: 'The Slayer', ass: 'Ass Man', quake: 'The Quakewalker', crack: 'The Crackler' };
 /** Redoing something they broke costs half. */
 export const repairCost = (id, half = []) => Object.fromEntries(Object.entries(REPAIRS[id].cost).map(([k, n]) => [k, half.includes(id) ? Math.ceil(n / 2) : n]));
 /** Why this can't be done right now, or null when it can. */
@@ -178,6 +188,7 @@ export const MATES = {
   slayer: { name: 'The Slayer', hp: 420, rest: 16, range: 27, ball: 17, sweep: 28, cd: 2.6 },
   ass: { name: 'Ass Man', hp: 380, rest: 16, range: 32, hip: 28, clap: 14, cd: 2.4 },
   quake: { name: 'The Quakewalker', hp: 560, rest: 18, range: 26, stomp: 34, fault: 26, cd: 2.8 },
+  crack: { name: 'The Crackler', hp: 500, rest: 17, range: 30, zap: 24, clap: 22, cd: 2.5 },
 };
 
 /** The Cloud. drain: water per second it takes out of the hydrants round it while it is up. home: how far from the middle of its place it goes; the same for the others. */
@@ -188,6 +199,8 @@ export const SLAYER = { hp: 4000, hot: 0.35, open: 1.6, head: 1.5, put: 230, mor
 export const ASS = { hp: 3600, shut: 0.5, open: 1.6, head: 1.5, bowl: 230, leak: 0.03, over: 5, wall: 4, winded: 2.6, stomp: 18, flush: 22, jet: 7, toss: 15, hip: 18, bolt: 12, clap: 21, drop: 20, wave: 13, built: 130, home: 24 };
 /** The Quakewalker. shut: what gets through while he's standing. open: while he's down. phase: how much he has left when he gets worse. back: what his own boulder does to him; every third one puts him down for `stoned` seconds. prints: how many footprints the ground remembers. clean: how few there have to be left for it to forget, and forgot: how long he lies there when it does. recall: how long it takes the ground to remember. wash: how much of a footprint each splash takes. */
 export const QUAKE = { hp: 6200, shut: 0.55, open: 1.6, head: 1.4, phase: [0.68, 0.36], back: 200, stoned: 3.8, prints: 26, clean: 5, forgot: 5.5, recall: 2.8, wash: 0.16, stomp: 20, wave: 13, boulder: 20, leap: 25, fault: 16, spire: 12, rage: 18, trail: 9, built: 130, home: 26 };
+/** The Crackler. live: how much of what gets through is left while he's charged, and feedback: what comes back up the stream. wet: how much each splash adds to a wet patch, deep: how wet it has to be before he runs into the ground there, dry: how much of it goes per second. earthed, again: how long he lies there, and seconds before it can happen again. coil: how high up he sits. drained: how long he's down after the walls. */
+export const CRACK = { hp: 8000, shut: 0.6, open: 1.6, head: 1.4, live: 0.5, feedback: 8, phase: [0.7, 0.38], coil: 7.3, wet: 0.07, deep: 0.45, dry: 0.04, earthed: 5, again: 9, drained: 5, neck: 25, knuckle: 16, dash: 21, beam: 11, back: 26, wall: 19, orb: 12, built: 130, home: 26 };
 export const FIRE = { r: 1.6, life: 9, jon: 9, built: 7 }; // damage per second
 
 /** What Beggó has on the truck. cost and gives: materials. a: how many a day; one: he only has the one. after: not before that boss is beaten. Everything has to cost something real, or everybody buys everything. Change this table as you like: only the ones without `gives` do something of their own, in `src/beggo.js`. */
@@ -206,10 +219,11 @@ export const STOCK = {
   sign: { name: '“BEWARE OF JON”', cost: { stone: 10, wood: 10, scrap: 10 }, one: 1, after: 'slayer', does: 'One in seven who can read turns round.' },
   gold: { name: 'Gold teeth', cost: { copper: 8, stone: 8 }, gives: { gold: 2 }, a: 2, after: 'ass', does: 'Two. He’s smiling with his mouth closed today.' },
   iron: { name: 'Half a railing', cost: { gold: 2, copper: 4 }, gives: { iron: 3 }, a: 2, after: 'quake', does: 'Don’t lean on anything on your way home.' },
+  crystal: { name: 'A chandelier', cost: { iron: 4, gold: 2 }, gives: { crystal: 3 }, a: 2, after: 'crack', does: 'It was still lit when he took it.' },
 };
 export const SHOP = { brolly: 0.5, duck: 0.6, sign: 0.86, throw: { cd: 5, dmg: 110, r: 3.4, range: 30 } };
 /** What is in a crate, and how likely. Better things turn up once he has better suppliers. */
-export const CRATE = [{ w: 3, gives: { wood: 14 } }, { w: 3, gives: { rubber: 9 } }, { w: 3, gives: { sludge: 9, melon: 1 } }, { w: 2, gives: { scrap: 18 } }, { w: 1, gives: { scrap: 1 } }, { w: 4, after: 'cloud', gives: { copper: 6 } }, { w: 4, after: 'slayer', gives: { stone: 8 } }, { w: 3, after: 'ass', gives: { gold: 4 } }, { w: 4, after: 'quake', gives: { iron: 6 } }];
+export const CRATE = [{ w: 3, gives: { wood: 14 } }, { w: 3, gives: { rubber: 9 } }, { w: 3, gives: { sludge: 9, melon: 1 } }, { w: 2, gives: { scrap: 18 } }, { w: 1, gives: { scrap: 1 } }, { w: 4, after: 'cloud', gives: { copper: 6 } }, { w: 4, after: 'slayer', gives: { stone: 8 } }, { w: 3, after: 'ass', gives: { gold: 4 } }, { w: 4, after: 'quake', gives: { iron: 6 } }, { w: 4, after: 'crack', gives: { crystal: 5 } }];
 export const crate = (beaten, x) => { const L = CRATE.filter((c) => !c.after || beaten.has(c.after)); x *= L.reduce((a, c) => a + c.w, 0); for (const c of L) if ((x -= c.w) <= 0) return c.gives; return L[0].gives; };
 /** Why he won't sell it, or null when he will. sold: how many of each today. own: what Jon has already. */
 export function refused(id, { sold = {}, own = {} }, inv, beaten) {
@@ -256,6 +270,11 @@ export const GOALS = [
   { id: 'quake', text: 'Step in the concrete on the other side and beat The Quakewalker', gate: 'quake', in: 1 },
   { id: 'iron', text: 'Your hose cuts iron now. Mine a vein: 4 iron', need: ['iron', 4], mine: 'iron' },
   { id: 'shutters', text: 'Put iron shutters on the house', home: 1 },
+  { id: 'rod', text: 'Make a lightning rod at the workbench' },
+  { id: 'open_crack', text: 'Take the rod to the fifth portal', gate: 'crack' },
+  { id: 'crack', text: 'Throw the switch on the other side and beat The Crackler', gate: 'crack', in: 1 },
+  { id: 'crystal', text: 'Your hose cuts crystal now. Find some: 4 crystal', need: ['crystal', 4], mine: 'crystal' },
+  { id: 'power', text: 'Give the house proper wiring', home: 1 },
   { id: 'home', text: 'Finish the house and the garage', home: 1 },
 ];
 

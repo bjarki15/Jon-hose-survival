@@ -1,5 +1,5 @@
-// Who comes along once the later bosses are gone: a Digger, who takes the way under the ground.
-import { G, V, rnd } from './util.js'; import { Foe, KIND } from './foes.js'; import { FOES } from './rules.js'; import { play } from './audio.js'; import { debris } from './big.js';
+// Who comes along once the later bosses are gone: a Digger, who takes the way under the ground, and a Spark, who takes your water.
+import { G, V, clamp, damp, rnd, angDiff } from './util.js'; import { Foe, KIND } from './foes.js'; import { FOES } from './rules.js'; import { play } from './audio.js'; import { bolt, debris } from './big.js';
 /** Goes under the sand as soon as he's ashore, and comes up when he's nearly there, or when somebody blasts the ground he's in. Nothing reaches him in between. */
 class Digger extends Foe {
   constructor(k, p, raid) { super(k, p, raid); this.dig = raid ? 1 : 0; }
@@ -9,3 +9,19 @@ class Digger extends Foe {
   think(dt) { super.think(dt); if (!this.dig) return; const T = this.pickTarget(), d = T ? T.d - T.r : 99; if (!this.under && this.t > 0.8 && this.ground && this.state === 'move' && this.pos.y > 0.5 && d > 9) this.sink(true); else if (this.under && (d < 3.4 || this.pos.y < 0.2 || this.stuck > 1.4 && d < 12)) this.sink(false); if (this.under) { if (this.state !== 'move') this.set('move'); this.cd = 1; if (rnd() < dt * 26) debris(this.pos, 1, 3, [0.5, 0.38, 0.24]); if (rnd() < dt * 14) G.fx.dust(this.pos, 1, 1.5); } }
 }
 KIND.digger = Digger;
+const BLUE = [0.5, 0.9, 1.6];
+/** A spark plug on legs. He hits from a distance, and what he hits loses its water: Jon's tank, or a turret. Soak him well and he goes off, on whoever stands next to him. */
+class Spark extends Foe {
+  constructor(k, p, raid) { super(k, p, raid); this.ph = rnd(6); }
+  think(dt) {
+    if (this.state === 'wind' && this.atk === 'zap') { const T = this.T, p = this.pos; if (T) this.yaw += angDiff(this.yaw, Math.atan2(T.p.x - p.x, T.p.z - p.z)) * (1 - Math.exp(-10 * dt)); if (rnd() < dt * 26) { const a = rnd(6.28); bolt(V(p.x, p.y + 1.25, p.z), V(p.x + Math.cos(a) * 0.7, p.y + rnd(0.2, 1.6), p.z + Math.sin(a) * 0.7), 0.1, 0.5); } if (this.t > 0.75) { this.shock(T); this.cd = rnd(2, 3); this.set('move'); } return; }
+    if (this.state === 'move' && this.cd < 0 && this.ground && this.pos.y > 0) { const T = this.pickTarget(); if (T && !T.spring && T.d - T.r < this.d.reach && Math.abs(T.p.y - this.pos.y) < 4) { this.T = T; this.atk = 'zap'; play('charge', clamp(1 - this.pos.distanceTo(G.player.pos) / 30, 0.05)); return this.set('wind'); } } super.think(dt);
+  }
+  shock(T) { if (!T) return; const p = this.pos, D = this.d, w = T.who, P = G.player, a = V(p.x, p.y + 1.2, p.z), e = V(T.p.x, (T.p.y ?? p.y) + 1, T.p.z); /* he has to be in reach still */ if (Math.hypot(e.x - a.x, e.z - a.z) - T.r > D.reach + 1.5) { e.sub(a).setLength(D.reach).add(a); bolt(a, e, 0.15, 1); return play('zap', 0.4); } bolt(a, e, 0.2, 1.6); G.fx.sparks(e, 9, 5, BLUE); play('zap', clamp(1.2 - p.distanceTo(P.pos) / 36, 0.1)); const took = (o) => { const n = Math.min(o.water || 0, D.sip); if (n > 0) o.water -= n; if (n > 3) G.fx.splash(e, 10, 5); };
+    if (w === P) { if (P.inv > 0 || P.dead) return; P.hurt(D.dmg, p); took(P); } else if (w.house) { w.hurt(D.dmg * 1.3); } else if (w.hurt) { w.hurt(D.dmg * 1.3); if (w.k !== 'mate') took(w); } }
+  spray(...a) { super.spray(...a); if (this.soak > 0.72 && !this.dead) this.burst(); }
+  /** Water in the works. */
+  burst() { const p = this.pos, R = 4.2; for (let i = 0; i < 7; i++) { const a = i * 0.9; bolt(V(p.x, p.y + 0.8, p.z), V(p.x + Math.cos(a) * 2.8, p.y + rnd(0.1, 2), p.z + Math.sin(a) * 2.8), 0.25, 1.4); } play('zap'); play('shatter', 0.5); G.fx.light(p.x, p.y + 1, p.z, 11, 0x9fd4ff, 3.4, 0.25); G.fx.ring({ x: p.x, y: p.y + 0.08, z: p.z }, R, 0.35, 0x9fd4ff, { w: 0.25 }); this.soak = 0; for (const e of [...G.enemies]) { if (e === this || e.dead || e.under) continue; const x = e.pos.x - p.x, z = e.pos.z - p.z, l = Math.hypot(x, z) || 1; if (l < R + e.r) e.hurt(this.d.burst, x / l, z / l, 6 / e.d.mass, 5); } this.hurt(this.d.burst * 1.5, 0, 0, 0, 5); }
+  limbs(dt, air, fall, sq, sp) { const r = this.c.root, b = this.c.bones, run = clamp(sp / 4), hot = this.state === 'wind'; this.ph += dt * (5 + sp * 2); if (fall) this.roll += dt * 12; else this.roll = damp(this.roll, 0, 10, dt); r.position.y += Math.abs(Math.cos(this.ph)) * 0.1 * run; if (hot) { r.position.x += rnd(-0.04, 0.04); r.position.z += rnd(-0.04, 0.04); } r.rotation.set(fall ? this.roll : 0.2 * run - (hot ? 0.3 : 0), this.yaw, Math.sin(this.ph) * 0.12 * run, 'YXZ'); r.scale.set(1 - sq * 0.5, 1 + sq, 1 - sq * 0.5).multiplyScalar(1.12); this.c.set('uHeat', 0); this.c.set('uGlow', 0.6 + (hot ? 1 + Math.sin(G.t * 40) : 0)); for (const [k, g] of [['L', 1], ['R', -1]]) { b['leg' + k].rotation.x = Math.sin(this.ph) * g * run * 1.1; b['arm' + k].rotation.set(-Math.sin(this.ph) * g * run - (hot ? 2.4 : 0), 0, 0); } if (!this.dead && rnd() < dt * 1.6) { const a = rnd(6.28); bolt(V(this.pos.x, this.pos.y + 1.4, this.pos.z), V(this.pos.x + Math.cos(a) * 0.4, this.pos.y + 1, this.pos.z + Math.sin(a) * 0.4), 0.09, 0.4); } }
+}
+KIND.spark = Spark;

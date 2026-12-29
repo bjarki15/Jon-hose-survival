@@ -1,5 +1,5 @@
 // THE QUAKEWALKER. The fourth boss. The ground remembers every step he takes, and now and then it says so. Hose his footprints away and it forgets. His moves come from Jon Hose 2.
-import * as THREE from 'three'; import { G, V, clamp, lerp, damp, sstep, rnd, angDiff } from './util.js'; import { play } from './audio.js'; import { QUAKE as C } from './rules.js'; import { wave } from './shots.js'; import { Lane } from './assman.js'; import { Big, hurt, crush, later, debris, gy } from './big.js'; import { part, melt, rough, STONE } from './shapes.js';
+import * as THREE from 'three'; import { G, V, clamp, lerp, damp, sstep, rnd, angDiff } from './util.js'; import { play } from './audio.js'; import { QUAKE as C } from './rules.js'; import { wave } from './shots.js'; import { Lane } from './assman.js'; import { Big, hurt, crush, later, debris, gy, soak } from './big.js'; import { part, melt, rough, STONE } from './shapes.js';
 const t1 = V(), L = V(), M = V();
 /** What he does in each part of the fight, in order. */
 const PLAN = [['stomp', 'boulder', 'leap', 'remember'], ['spires', 'stomp', 'fault', 'remember', 'leap', 'boulder'], ['leap', 'fault', 'stomp', 'remember', 'spires', 'boulder', 'leap']];
@@ -12,7 +12,7 @@ class Print {
   update(dt, hot) { this.t += dt; this.w = Math.max(0, this.w - dt * 0.03); const u = this.m.material.uniforms; u.k.value = hot; u.w.value = this.w; u.t.value = G.t; if (rnd() < dt * (0.6 + hot * 14)) G.fx.glow.add(this.x + rnd(-0.7, 0.7), this.y + 0.1, this.z + rnd(-0.7, 0.7), 0, rnd(0.6, 2 + hot * 4), 0, rnd(0.02, 0.05), 0, 0.8, 1.6, 0.7, 0.15, 0.8); }
   remove() { G.scene.remove(this.m); this.m.material.dispose(); }
 }
-/** Water on the ground here. */ G.washPrint = (x, z) => { for (const p of prints) if ((p.x - x) ** 2 + (p.z - z) ** 2 < 1.3 ** 2) p.wash(C.wash); };
+/** Water on the ground here. */ soak.push((x, z) => { for (const p of prints) if ((p.x - x) ** 2 + (p.z - z) ** 2 < 1.3 ** 2) p.wash(C.wash); });
 G.prints = () => prints.length;
 // ---------- rock that comes up out of the ground and goes back
 const SP = []; let spikeG = null; const spikes = []; const spikeM = () => { spikeG ||= melt([[0, 0, 0.55, 2.5], [0.55, 0.2, 0.34, 1.6], [-0.45, 0.4, 0.38, 1.8], [0.1, -0.6, 0.3, 1.3], [-0.2, 0.62, 0.26, 1.1]].map(([x, z, r, h], i) => part(rough(new THREE.ConeGeometry(r, h, 5), 0.1), ['#7c6a56', '#6b5a49', '#8d7a63'][i % 3], STONE, [x, h / 2 - 0.2, z], [z * 0.4, i, -x * 0.4], { flat: 1 }))); const m = SP.pop() || new THREE.Mesh(spikeG.geometry, spikeG.material); m.castShadow = true; G.scene.add(m); return m; };
