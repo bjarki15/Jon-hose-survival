@@ -33,7 +33,7 @@ A day is five minutes and a night two and a half. The big hydrant in the middle 
 
 **The third boss (spoilers).** Ass Man believes there is one throne, and that it's his. Build a marble one near water, well away from home, hose it full and pull the chain by day. He takes it and rides it. When the lid is up, hose the bowl full: it runs over, and he's down for five seconds. Break it and he fights on foot. Now he can't be stopped, only tricked: get a stone wall between you and his dash, stay out from under his landing, and jump the rings until he's out of breath. Beat him and the golden gate south of the Boiler District opens. Up the stairs is Cloudline, with gold, Bidets, Gasbags, and the fountain, the geyser and the golden valve.
 
-**Gathering.** What you break falls to the ground where it stood, and so does the scrap they lose. Walk up to it and it's yours. The hose reaches thirty metres, so nothing can be gathered from the hydrant.
+**Gathering.** What you break falls to the ground where it stood, and so do the scrap and sludge they lose. Walk up to it and it's yours. The hose reaches thirty metres, so nothing can be gathered from the hydrant.
 
 **Running out.** Wrecks are back the next morning, trees and tyres after two days, and now and then scrap falls off those who come at night. The dew collector (workbench) fills your tank by itself, up to three of them.
 
